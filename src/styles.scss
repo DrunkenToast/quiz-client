@@ -1,0 +1,60 @@
+/* You can add global styles to this file, and also import other style files */
+
+@font-face {
+    font-family: game-font;
+    src: url(./assets/font/ArchivoBlack-Regular.ttf);
+  }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    color: white;
+}
+
+
+button {
+    height: 35px;
+    background-color: #FF6438;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+input {
+    height: 35px;
+    padding: 5px;
+    color: black;
+    border: none;
+}
+
+.spacer {
+    flex: 1;
+}
+.container {
+    width: calc(100vw - 40px);
+    height: calc(100vh - 40px);
+    background-color: #080808;
+    padding: 20px;
+}
+
+.title {
+    font-family: game-font;
+    font-size: 5rem;
+    text-align: center;
+}
+
+.pulse {
+    animation: pulse 1.5s infinite alternate;
+  }
+  @keyframes pulse {
+    0% {
+      transform: scale(1) rotate(-1deg);
+    }
+    50% {
+      transform: scale(1.03) rotate(1deg);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
