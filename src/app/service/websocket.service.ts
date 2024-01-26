@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { NEVER, Observable, Subject, take } from 'rxjs';
+import { GameService } from './game.service';
 
 @Injectable({
   providedIn: 'root',
@@ -16,19 +17,22 @@ export class WebsocketService {
       this.connectionSubject.next(); // Trigger emission of value when connection is established
 
       this.socket = new WebSocket('ws://localhost:5000');
-      this.socket.addEventListener('open', () => {
-        this.pulse();
-      });
-    this.socket.addEventListener('close', () => {
+      this.pulse();
+      this.socket.addEventListener('close', () => {
       this.socket?.close();
   });
     }
     return this.connectionSubject.asObservable().pipe(take(1)); // Return observable to track connection
   }
+  setName = (name: string) => {
+    console.log(name)
+    this.name = name;
+  }
 
   pulse(): void {
     setTimeout(() => {
       if (!this.name) {
+        this.pulse();
         return;
       }
       const hearthBeatMessage = JSON.stringify({
@@ -38,7 +42,7 @@ export class WebsocketService {
       });  
       this.send(hearthBeatMessage);
       this.pulse();
-    }, 5000)
+    }, 3000)
   }
 
   send(message: string): void {
@@ -51,7 +55,7 @@ export class WebsocketService {
 
   onMessage(): Observable<MessageEvent> {
     return new Observable((observer) => {
-      this.socket!.addEventListener('message', (event) => {
+      this.socket?.addEventListener('message', (event) => {
         observer.next(event);
       });
     });

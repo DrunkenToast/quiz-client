@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
   selector: 'app-register-page',
   standalone: true,
   imports: [RouterModule, ReactiveFormsModule, CommonModule],
-  template: `<div class="container">
+  template: `<div class="page-container">
     <div class="logo-container"><img class="logo" src="/assets/logo.jpg"></div>
     <form class="form" [formGroup]=registrationForm>
       <input formControlName="name" type="text" placeholder="Name">
@@ -33,8 +33,8 @@ export class RegisterPageComponent {
     this.websocketService.onMessage().subscribe(payload => {
       const message = JSON.parse(payload.data);
       if (message.type === 'register') {
-        console.log(message.data)
         if (message.status === 'true') {
+          this.websocketService.setName(this.registrationForm.controls.name.value!)
           this.router.navigateByUrl(routePaths.queue)
         } else {
           this.error = 'Username already exists'

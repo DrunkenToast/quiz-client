@@ -14,12 +14,25 @@ html, body {
 
 
 button {
+    user-select: none;
     height: 35px;
     background-color: #FF6438;
     color: white;
     border: none;
     cursor: pointer;
 }
+button:disabled {
+    outline: none;
+    box-shadow: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    background-color: #403A44;
+  }
 
 input {
     height: 35px;
@@ -31,7 +44,7 @@ input {
 .spacer {
     flex: 1;
 }
-.container {
+.page-container {
     width: calc(100vw - 40px);
     height: calc(100vh - 40px);
     background-color: #080808;
@@ -40,7 +53,6 @@ input {
 
 .title {
     font-family: game-font;
-    font-size: 5rem;
     text-align: center;
 }
 
@@ -58,3 +70,19 @@ input {
       transform: scale(1) rotate(0deg);
     }
   }
+
+  .hidden {
+    opacity: 0;
+  }
+  .fadeIn {
+    animation: fadeIn 1s ease-out forwards;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  

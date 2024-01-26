@@ -1,11 +1,16 @@
 
-.container {
+.page-container {
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
-
+    gap: 20px;
     .title {
-        font-size: 32px;
+        font-size: 35px;
+    }
+    .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
     }
 }
