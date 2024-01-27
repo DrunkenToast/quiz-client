@@ -1,12 +1,22 @@
 .container {
     width: calc(((100vw - 40px) / 2) - 70px);
-    height: 30px;
-    border-radius: 5px;
-    background-color: #FF6438;
-    color: white;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px;
-
+    max-width: 300px;
+    user-select: none;
+    height: 35px;
+    background-color: #FF6438;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    padding: 0 20px;
+    font-size: 14px;
+    background-image: linear-gradient(to bottom, #FF784A, #ff5f32);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease;
+    text-wrap: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

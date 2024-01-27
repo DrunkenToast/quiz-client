@@ -27,9 +27,7 @@ export class RegisterPageComponent {
   });
   
   constructor(private websocketService: WebsocketService,  private router: Router) {
-    this.websocketService.connect().subscribe(connected => {
-      console.log(connected)
-    })
+    this.websocketService.connect().subscribe(connected => {})
     this.websocketService.onMessage().subscribe(payload => {
       const message = JSON.parse(payload.data);
       if (message.type === 'register') {
@@ -46,12 +44,7 @@ export class RegisterPageComponent {
   public register(): void {
     if (!this.registrationForm.controls.name.value)
       return;
-    const registrationMessage = JSON.stringify({
-      type: 'register',
-      name: this.registrationForm.controls.name.value,
-    });
-
-    this.websocketService.send(registrationMessage);
+    this.websocketService.register(this.registrationForm.controls.name.value)
  
   }
 }

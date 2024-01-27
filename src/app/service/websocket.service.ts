@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { NEVER, Observable, Subject, take } from 'rxjs';
-import { GameService } from './game.service';
+import { Observable, Subject, take } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -8,27 +7,61 @@ import { GameService } from './game.service';
 export class WebsocketService {
   private socket: WebSocket | undefined;
   public name: string | undefined;
-  private connectionSubject: Subject<void> = new Subject<void>();
-
-  constructor() {}
+  public connectionSubject: Subject<void> = new Subject<void>();
+  constructor() {  }
 
   connect(): Observable<void>  {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-      this.connectionSubject.next(); // Trigger emission of value when connection is established
-
       this.socket = new WebSocket('ws://localhost:5000');
       this.pulse();
       this.socket.addEventListener('close', () => {
-      this.socket?.close();
-  });
+        this.socket?.close();
+      });
+      this.socket.addEventListener('open', () => {
+        this.connectionSubject.next(); // Trigger emission of value when connection is established
+      });
     }
-    return this.connectionSubject.asObservable().pipe(take(1)); // Return observable to track connection
+    return this.connectionSubject.asObservable(); // Return observable to track connection
   }
   setName = (name: string) => {
-    console.log(name)
     this.name = name;
   }
+  getPlayers() {
+    const payload = JSON.stringify({
+      type: 'playerList',
+    });
 
+    this.send(payload);
+  }
+  getGameState() {
+    const payload = JSON.stringify({
+      type: 'gameState',
+    });
+
+    this.send(payload);
+  }
+  getCurrentQuestion() {
+    const payload = JSON.stringify({
+      type: 'currentQuestion',
+    });
+
+    this.send(payload);
+  }
+  register(name: string) {
+    const registrationMessage = JSON.stringify({
+      type: 'register',
+      name: name,
+    });
+
+    this.send(registrationMessage);
+  }
+  startGame() {
+    const payload = JSON.stringify({
+      type: 'startGame',
+    });
+
+    this.send(payload);
+  }
   pulse(): void {
     setTimeout(() => {
       if (!this.name) {

@@ -5,7 +5,7 @@ import { Ng2FittextModule } from 'ng2-fittext';
 @Component({
   selector: 'app-multiple-choice',
   standalone: true,
-  imports: [CommonModule, Ng2FittextModule],
+  imports: [CommonModule, Ng2FittextModule, CommonModule],
   template: `<div class="container" >
     <div #titleParent class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': showQuestion}" [fittext]="true" [container]="titleParent" [modelToWatch]="showQuestion">{{question}}</div></div>
       <div class="spacer"></div>
@@ -14,7 +14,7 @@ import { Ng2FittextModule } from 'ng2-fittext';
             <button class="button" [ngClass]="{selected: awnser === selectedAwnser, readonly: readonly}" [disabled]="selectedAwnser !== undefined" (click)="awnserQuestion(awnser)" >{{awnser}}</button>
         </div>
       </div>
-      <div class="footer">
+      <div class="footer" *ngIf="!readonly">
         Waiting for other players
       </div>
   </div>`,

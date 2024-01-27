@@ -14,12 +14,22 @@ html, body {
 
 
 button {
-    user-select: none;
-    height: 35px;
-    background-color: #FF6438;
-    color: white;
-    border: none;
-    cursor: pointer;
+  user-select: none;
+  height: 35px;
+  background-color: #FF6438;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 5px;
+  padding: 0 20px;
+  font-size: 14px;
+  background-image: linear-gradient(to bottom, #FF784A, #ff5f32);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #FF784A;
 }
 button:disabled {
     outline: none;
@@ -32,6 +42,7 @@ button:disabled {
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     background-color: #403A44;
+    background-image: none
   }
 
 input {
