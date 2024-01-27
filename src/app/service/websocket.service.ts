@@ -16,7 +16,7 @@ export class WebsocketService {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
       this.connectionSubject.next(); // Trigger emission of value when connection is established
 
-      this.socket = new WebSocket('ws://localhost:5000');
+      this.socket = new WebSocket('ws://localhost:5200');
       this.pulse();
       this.socket.addEventListener('close', () => {
       this.socket?.close();
