@@ -18,7 +18,7 @@ import { routePaths } from '../../app.routes';
   </div>
   <div class="spacer"></div> 
   <button class="start" (click)="start()" *ngIf="gameState === GameState.waiting_to_start">START</button>
-  <button class="start" (click)="nextQuestion()" *ngIf="gameState !== GameState.waiting_to_start && isHost && waitingForNextQuestion">NEXT QUESTION</button>
+  <button class="start" (click)="nextQuestion()" *ngIf="gameState !== GameState.waiting_to_start && isHost && waitingForNextQuestion && gameState !== GameState.finished ">NEXT QUESTION</button>
   <div class="spacer"></div> 
 </div>`,
   styleUrl: './host-page.component.scss'
