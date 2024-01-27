@@ -41,7 +41,7 @@
       transform: scale(1); /* Initial scale */
     }
     to {
-      transform: scale(1.2); /* Enlarged scale */
+      transform: scale(1.1); /* Enlarged scale */
     }
   }
   
@@ -57,7 +57,7 @@
     animation: enlargeButton 0.3s forwards; /* Apply the enlargeButton animation on hover */
   }
   .selected {
-    transform: scale(1.2); /* Enlarged scale */
+    transform: scale(1.1); /* Enlarged scale */
     background-color: #FF6438;
   }
 
