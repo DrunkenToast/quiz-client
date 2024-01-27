@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import { WebsocketService } from '../../service/websocket.service';
-import { GameService, PlayerData } from '../../service/game.service';
+import {GameService, GameState, PlayerData} from '../../service/game.service';
 import { CommonModule } from '@angular/common';
 import { PlayerCardComponent } from '../queue-page/components/player-card.component';
 import { Router, RouterModule } from '@angular/router';
@@ -11,24 +11,44 @@ import { routePaths } from '../../app.routes';
   standalone: true,
   imports: [PlayerCardComponent, CommonModule, RouterModule],
   template: `<div class="page-container">
-  <div class="title pulse"> CURRENT TEAMS</div>
+  <div class="title pulse" *ngIf="gameState === GameState.waiting_to_start || isHost">CURRENT TEAMS</div>
+  <div class="title pulse" *ngIf="gameState !== GameState.waiting_to_start && !isHost">CURRENT SCORES</div>
   <div class="cards">
     <app-player-card *ngFor="let player of players" [player]="player"></app-player-card>
   </div>
   <div class="spacer"></div> 
-  <button class="start" (click)="start()" *ngIf="!started">START</button>
+  <button class="start" (click)="start()" *ngIf="gameState === GameState.waiting_to_start">START</button>
+  <button class="start" (click)="nextQuestion()" *ngIf="gameState !== GameState.waiting_to_start && isHost && waitingForNextQuestion">NEXT QUESTION</button>
   <div class="spacer"></div> 
 </div>`,
   styleUrl: './host-page.component.scss'
 })
-export class HostPageComponent {
+export class HostPageComponent implements OnInit {
   public players: PlayerData[] = [];
-  public started: boolean = false;
-  constructor(private websocketService: WebsocketService, private gameService: GameService, private router: Router) {
-    this.websocketService.connect().subscribe(connected => {
+  public gameState: GameState | undefined;
+  public isHost: boolean = false;
+  public waitingForNextQuestion: boolean = false;
+  constructor(private websocketService: WebsocketService, private gameService: GameService, private router: Router) {}
+
+  public start() {
+    this.gameService.enableHost();
+    this.websocketService.startGame()
+  }
+  public nextQuestion() {
+    this.websocketService.startGame()
+  }
+
+  ngOnInit(): void {
+    this.isHost = this.gameService.isHost;
+    if (this.websocketService.socket && this.websocketService.socket.readyState === WebSocket.OPEN) {
       this.websocketService.getPlayers();
       this.websocketService.getGameState();
-    })
+    } else {
+      this.websocketService.connect().subscribe(connected => {
+        this.websocketService.getPlayers();
+        this.websocketService.getGameState();
+      })
+    }
 
     this.websocketService.onMessage().subscribe(payload => {
       const message = JSON.parse(payload.data);
@@ -37,17 +57,16 @@ export class HostPageComponent {
       }
     })
 
-    this.gameService.getStartedObservable().subscribe(x => {
-      this.started = x;
-      if (this.started) {
-        this.gameService.enableHost();
-        this.router.navigateByUrl(routePaths.question)
-      }
+    this.gameService.getGameStateChanged().subscribe((state) => {
+      this.gameState = state;
+    })
+    this.gameService.getIsWaitingForAnswers().subscribe(x => {
+      this.router.navigateByUrl(routePaths.question)
+    });
+    this.gameService.getIsWaitingForNextQuestion().subscribe(x => {
+      this.waitingForNextQuestion = x;
     });
   }
 
-  public start() {
-    this.websocketService.startGame()
-  }
-
+  protected readonly GameState = GameState;
 }

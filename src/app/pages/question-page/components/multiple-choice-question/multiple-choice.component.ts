@@ -1,4 +1,4 @@
-import { AfterContentChecked, Component, Input } from '@angular/core';
+import {AfterContentChecked, Component, EventEmitter, Input, Output} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Ng2FittextModule } from 'ng2-fittext';
 
@@ -10,8 +10,8 @@ import { Ng2FittextModule } from 'ng2-fittext';
     <div #titleParent class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': showQuestion}" [fittext]="true" [container]="titleParent" [modelToWatch]="showQuestion">{{question}}</div></div>
       <div class="spacer"></div>
       <div class="answers">
-        <div class="awnser" *ngFor="let awnser of awnsers">
-            <button class="button" [ngClass]="{selected: awnser === selectedAwnser, readonly: readonly}" [disabled]="selectedAwnser !== undefined" (click)="awnserQuestion(awnser)" >{{awnser}}</button>
+        <div class="answer" *ngFor="let answer of answers">
+            <button class="button" [ngClass]="{selected: answer === selectedAnswer, readonly: readonly}" [disabled]="selectedAnswer !== undefined" (click)="answerQuestion(answer)" >{{answer}}</button>
         </div>
       </div>
       <div class="footer" *ngIf="!readonly">
@@ -22,7 +22,7 @@ import { Ng2FittextModule } from 'ng2-fittext';
 })
 export class MultipleChoiceComponent implements AfterContentChecked {
   public showQuestion: boolean = false;
-  public selectedAwnser: string | undefined;
+  public selectedAnswer: string | undefined;
   @Input()
   public question: string | undefined;
 
@@ -30,15 +30,18 @@ export class MultipleChoiceComponent implements AfterContentChecked {
   public readonly: boolean = false;
   
   @Input()
-  public awnsers: string[] = [];
-  
+  public answers: string[] = [];
+
+  @Output()
+  public answer: EventEmitter<string> = new EventEmitter();
   constructor(){
   }
-  public awnserQuestion(awnser: string): void {
+  public answerQuestion(answer: string): void {
     if (this.readonly) {
       return;
     }
-    this.selectedAwnser = awnser;
+    this.selectedAnswer = answer;
+    this.answer.emit(answer);
   }
   ngAfterContentChecked(): void {
         setTimeout(() => {

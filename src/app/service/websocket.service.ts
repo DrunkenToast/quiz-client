@@ -5,7 +5,7 @@ import { Observable, Subject, take } from 'rxjs';
   providedIn: 'root',
 })
 export class WebsocketService {
-  private socket: WebSocket | undefined;
+  public socket: WebSocket | undefined;
   public name: string | undefined;
   public connectionSubject: Subject<void> = new Subject<void>();
   constructor() {  }
@@ -58,6 +58,15 @@ export class WebsocketService {
   startGame() {
     const payload = JSON.stringify({
       type: 'startGame',
+    });
+
+    this.send(payload);
+  }
+  answerQuestion(answer: any) {
+    const payload = JSON.stringify({
+      type: 'answerQuestion',
+      name: this.name,
+      answer: JSON.stringify(answer)
     });
 
     this.send(payload);
