@@ -9,8 +9,16 @@
         font-size: 35px;
     }
     .cards {
+        padding-right: 20px;
+        overflow-y: auto;
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 15px;
+    }
+}
+
+@media (max-width: 900px) {
+    .cards {
+        grid-template-columns: 1fr !important;
     }
 }

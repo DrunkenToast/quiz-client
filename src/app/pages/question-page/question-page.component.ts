@@ -1,28 +1,27 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MultipleChoiceComponent } from './components/multiple-choice-question/multiple-choice.component';
-import { GameService } from '../../service/game.service';
+import { GameService, MapQuestion, MultipleChoiceQuestion, QuestionType } from '../../service/game.service';
 import { WebsocketService } from '../../service/websocket.service';
 import {Router, RouterModule} from "@angular/router";
 import {routePaths} from "../../app.routes";
+import { MapComponent } from './components/map-question/map.component';
 
 @Component({
   selector: 'app-question-page',
   standalone: true,
-  imports: [CommonModule, MultipleChoiceComponent, RouterModule],
-  template: `<div class="page-container">
-        <div [ngSwitch]="currentQuestion.type" *ngIf="currentQuestion" style="height: 100%;">
-          <div *ngSwitchCase="QuestionType.MultipleChoice" style="height: 100%;">
-            <app-multiple-choice (answer)="answerMultipleChoiceQuestion($event)" [answers]="currentQuestion.answers" [question]="currentQuestion.label" [readonly]="readonly"></app-multiple-choice>
-          </div>
-        </div>
+  imports: [CommonModule, MultipleChoiceComponent, RouterModule, MapComponent],
+  template: `<div class="page-container" *ngIf="currentQuestion">
+            <app-multiple-choice *ngIf="GameService.isMultipleChoiceQuestion(currentQuestion)" (answer)="answerQuestion($event)" [answers]="currentQuestion.answers" [question]="currentQuestion.label" [readonly]="readonly"></app-multiple-choice>
+            <app-map-question  *ngIf="GameService.isMapQuestion(currentQuestion)"  [question]="currentQuestion.label"></app-map-question>
      </div>`,
   styleUrl: './question-page.component.scss'
 })
 export class QuestionPageComponent {
   public QuestionType = QuestionType;
+  public GameService = GameService;
   public readonly: boolean = true;
-  public currentQuestion: MultipleChoiceQuestion | undefined;
+  public currentQuestion: MultipleChoiceQuestion | MapQuestion | undefined;
   constructor(private gameService: GameService, private websocketService: WebsocketService, private router: Router) {
     this.readonly = this.gameService.isHost;
     this.websocketService.getCurrentQuestion();
@@ -37,21 +36,7 @@ export class QuestionPageComponent {
     })
   }
 
-  public answerMultipleChoiceQuestion(answer: string): void {
+  public answerQuestion(answer: string): void {
     this.websocketService.answerQuestion(answer);
   }
-}
-
-enum QuestionType {
-  MultipleChoice,
-  Buzzer,
-  Map
-}
-interface Question {
-  type: QuestionType;
-}
-interface MultipleChoiceQuestion extends Question {
-  label: string;
-  answers: string[];
-  correctAnswer: string; // Remove this one when sending to client
 }

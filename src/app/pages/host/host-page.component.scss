@@ -12,9 +12,55 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 15px;
+        padding-right: 20px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        & > div {
+            opacity: 0;
+        }
+
     }
     .start {
         font-size: 50px;
         height: fit-content;
     }
 }
+
+@media (max-width: 900px) {
+    .cards {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+.fly-in-left {
+    opacity: 0;
+    transform: translateX(-100vw);
+    animation: flyInFromLeft 0.5s ease forwards;
+  }
+  
+  @keyframes flyInFromLeft {
+    0% {
+      opacity: 0;
+      transform: translateX(-100vw);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  .fly-in-right {
+    opacity: 0;
+    transform: translateX(100vw);
+    animation: flyInFromRight 0.5s ease forwards;
+  }
+  
+  @keyframes flyInFromRight {
+    0% {
+      opacity: 0;
+      transform: translateX(100vw);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }

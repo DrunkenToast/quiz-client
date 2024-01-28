@@ -97,3 +97,32 @@ input {
     }
   }
   
+
+  // scrollbar 
+
+  /* Custom scrollbar for WebKit browsers (Chrome, Safari) */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #FF6438;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #F0F0F0;
+  border-radius: 8px;
+}
+
+/* Optional: Custom scrollbar for Firefox */
+/* Note: Firefox does not support styling individual parts of the scrollbar like WebKit browsers */
+/* As of Firefox 64+, this is only supported in Nightly builds or with a flag enabled */
+/* For more consistent styling, you may use WebKit styles for all browsers */
+
+
+/* Content inside the container */
+.content {
+  padding: 20px;
+  /* Add your styles for the content */
+}

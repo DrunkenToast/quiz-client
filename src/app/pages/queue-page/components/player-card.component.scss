@@ -1,22 +1,51 @@
 .container {
     width: calc(((100vw - 40px) / 2) - 70px);
+    min-width: 300px;
     display: flex;
-    justify-content: center;
     align-items: center;
+    gap: 30px;
     max-width: 300px;
     user-select: none;
-    height: 35px;
     background-color: #FF6438;
     color: white;
     border: none;
     cursor: pointer;
     border-radius: 5px;
-    padding: 0 20px;
+    padding: 20px;
     font-size: 14px;
-    background-image: linear-gradient(to bottom, #FF784A, #ff5f32);
+    background-image: linear-gradient(to bottom, #FF784A, #fc582b);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     transition: background-color 0.3s ease;
     text-wrap: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+
+    .image-container {
+        border-radius: 50%;
+        width: 60px;
+        min-width: 60px;
+        height: 60px;
+        overflow: hidden;
+        position: relative;
+        border: 3px solid black;
+        .image {
+            height: 100%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    }
+    .player-info {
+        .name {
+            font-size: 35px;
+            border-bottom: 1px solid white;
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+        }
+        .score {
+            font-size: 25px;
+
+        }
+    }
 }

@@ -47,10 +47,11 @@ export class WebsocketService {
 
     this.send(payload);
   }
-  register(name: string) {
+  register(name: string, profilePictureId: string) {
     const registrationMessage = JSON.stringify({
       type: 'register',
       name: name,
+      profilePictureId: profilePictureId
     });
 
     this.send(registrationMessage);

@@ -1,0 +1,25 @@
+.container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    .title {
+        height: 40%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .map {
+      .confirm {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 20px;
+      }
+    }
+}
+.marker-icon {
+  width: 20px;
+  height: 20px;
+  background-color: #FF6438; /* Replace with your primary color */
+  border-radius: 50%;
+}

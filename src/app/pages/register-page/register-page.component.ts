@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { WebsocketService } from '../../service/websocket.service';
 import { Router, RouterModule } from '@angular/router';
 import { routePaths, routes } from '../../app.routes';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { switchMap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 
@@ -14,7 +14,9 @@ import { CommonModule } from '@angular/common';
     <div class="logo-container"><img class="logo" src="/assets/logo.jpg"></div>
     <form class="form" [formGroup]=registrationForm>
       <input formControlName="name" type="text" placeholder="Name">
-      <button class="register-button" (click)="register()">REGISTER</button>
+      <div>Tap the image below to switch profile pictures</div>
+      <div class="profile-picture" (click)="getRandomProfilePictureIndex()"><img [src]="'/assets/chickens/' + currentProfileIndex + '.jpg'" alt=""></div>
+      <button class="register-button" (click)="register()" [disabled]="!registrationForm.valid">REGISTER</button>
       <div *ngIf="error !== ''">{{error}}</div>
     </form>
   </div>`,
@@ -22,11 +24,13 @@ import { CommonModule } from '@angular/common';
 })
 export class RegisterPageComponent {
   public error = "";
+  public currentProfileIndex = 1;
   registrationForm = new FormGroup({
-    name: new FormControl(""),
+    name: new FormControl("", Validators.required),
   });
   
   constructor(private websocketService: WebsocketService,  private router: Router) {
+    this.getRandomProfilePictureIndex()
     this.websocketService.connect().subscribe(connected => {})
     this.websocketService.onMessage().subscribe(payload => {
       const message = JSON.parse(payload.data);
@@ -41,10 +45,13 @@ export class RegisterPageComponent {
     })
   }
 
+  public getRandomProfilePictureIndex(): void {
+    this.currentProfileIndex = Math.floor(Math.random() * 17) + 1;
+  }
   public register(): void {
     if (!this.registrationForm.controls.name.value)
       return;
-    this.websocketService.register(this.registrationForm.controls.name.value)
+    this.websocketService.register(this.registrationForm.controls.name.value, this.currentProfileIndex.toString())
  
   }
 }

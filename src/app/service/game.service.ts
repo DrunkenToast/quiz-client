@@ -43,6 +43,13 @@ export class GameService {
   enableHost(): void {
     this.isHost = true;
   }
+  public static isMultipleChoiceQuestion(question: CommonQuestion): question is MultipleChoiceQuestion {
+    return question.type === QuestionType.MultipleChoice;
+  }
+  public static isMapQuestion(question: CommonQuestion): question is MapQuestion {
+      console.log(question.type === QuestionType.Map,question.type, QuestionType.Map)
+      return question.type === QuestionType.Map;
+  }
 }
 
 export interface PlayerData {
@@ -50,6 +57,7 @@ export interface PlayerData {
   lastPulse: number;
   connected: boolean;
   name: string;
+  profilePictureId: string;
 }
 export enum GameState {
   'waiting_to_start' = 'waiting_to_start',
@@ -57,4 +65,25 @@ export enum GameState {
   'waiting_for_answers' = 'waiting_for_answers',
   'stopped' = 'stopped',
   'finished' = 'finished',
+}
+export enum QuestionType {
+  MultipleChoice,
+  Buzzer,
+  Map
+}
+
+export interface CommonQuestion {
+  type: QuestionType;
+  label: string;
+}
+
+export interface MultipleChoiceQuestion extends CommonQuestion {
+  type: QuestionType.MultipleChoice;
+  answers: string[];
+  correctAnswer: string;
+}
+
+export interface MapQuestion extends CommonQuestion {
+  type: QuestionType.Map;
+  correctAnswer: { long: number, lat: number };
 }

@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {AfterContentChecked, Component, OnInit} from '@angular/core';
 import { WebsocketService } from '../../service/websocket.service';
 import {GameService, GameState, PlayerData} from '../../service/game.service';
 import { CommonModule } from '@angular/common';
@@ -14,7 +14,7 @@ import { routePaths } from '../../app.routes';
   <div class="title pulse" *ngIf="gameState === GameState.waiting_to_start || isHost">CURRENT TEAMS</div>
   <div class="title pulse" *ngIf="gameState !== GameState.waiting_to_start && !isHost">CURRENT SCORES</div>
   <div class="cards">
-    <app-player-card *ngFor="let player of players" [player]="player"></app-player-card>
+    <div *ngFor="let player of players"><app-player-card [player]="player"></app-player-card></div>
   </div>
   <div class="spacer"></div> 
   <button class="start" (click)="start()" *ngIf="gameState === GameState.waiting_to_start">START</button>
@@ -23,7 +23,7 @@ import { routePaths } from '../../app.routes';
 </div>`,
   styleUrl: './host-page.component.scss'
 })
-export class HostPageComponent implements OnInit {
+export class HostPageComponent implements OnInit, AfterContentChecked {
   public players: PlayerData[] = [];
   public gameState: GameState | undefined;
   public isHost: boolean = false;
@@ -53,7 +53,7 @@ export class HostPageComponent implements OnInit {
     this.websocketService.onMessage().subscribe(payload => {
       const message = JSON.parse(payload.data);
       if (message.type === 'playerList') {
-        this.players = message.players.filter((x: PlayerData) => x.connected);
+        this.players = message.players.filter((x: PlayerData) => x.connected).sort((a: PlayerData, b: PlayerData) => b.score - a.score);
       }
     })
 
@@ -67,6 +67,19 @@ export class HostPageComponent implements OnInit {
       this.waitingForNextQuestion = x;
     });
   }
+
+  ngAfterContentChecked(): void {
+    const cards = document.getElementsByClassName('cards')[0].children;
+    Array.from(cards).forEach(function(card, index) {
+      setTimeout(function() {
+        if (index % 2 === 0) {
+          (card as HTMLElement).classList.add('fly-in-left')
+        } else {
+          (card as HTMLElement).classList.add('fly-in-right')
+        }
+      }, index * 100); // Delay each card by 0.25s (250ms)
+    });
+    }
 
   protected readonly GameState = GameState;
 }

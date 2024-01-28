@@ -1,0 +1,18 @@
+.image-container {
+    .image-container {
+        border-radius: 50%;
+        width: 60px;
+        min-width: 60px;
+        height: 60px;
+        overflow: hidden;
+        position: relative;
+        border: 3px solid black;
+        .image {
+            height: 100%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    }
+}
