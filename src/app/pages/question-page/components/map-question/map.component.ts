@@ -19,7 +19,6 @@ import * as L from 'leaflet';
 })
 export class MapComponent implements AfterContentChecked, OnInit {
   public showQuestion: boolean = false;
-  public selectedAnswer: string | undefined;
   @Input()
   public question: string | undefined;
 
@@ -27,17 +26,16 @@ export class MapComponent implements AfterContentChecked, OnInit {
   public readonly: boolean = false;
 
   @Output()
-  public answer: EventEmitter<string> = new EventEmitter();
+  public answer: EventEmitter<{ lat: number, long: number }> = new EventEmitter();
   map: any;
   marker: any;
   constructor(){
   }
 
-  public answerQuestion(answer: string): void {
+  public answerQuestion(answer: { lat: number, long: number }): void {
     if (this.readonly) {
       return;
     }
-    this.selectedAnswer = answer;
     this.answer.emit(answer);
   }
 
@@ -57,6 +55,7 @@ export class MapComponent implements AfterContentChecked, OnInit {
   placeMarker(location: L.LatLng) {
     if (this.marker) {
       this.marker.setLatLng(location);
+      console.log({lat: location.lat, long: location.lng});
     } else {
       this.marker = L.marker(location).addTo(this.map);
     }
@@ -64,8 +63,9 @@ export class MapComponent implements AfterContentChecked, OnInit {
 
   confirmPlacement() {
     if (this.marker) {
-      // Handle marker placement confirmation
-      console.log('Marker placed at:', this.marker.getLatLng());
+      const latLong = this.marker.getLatLng();
+      console.log({lat: latLong.lat, long: latLong.lng});
+      this.answerQuestion({lat: latLong.lat, long: latLong.lng})
     }
   }
 
