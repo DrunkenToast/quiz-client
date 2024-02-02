@@ -12,14 +12,16 @@ import {WebsocketService} from '../../service/websocket.service';
 import {Router, RouterModule} from "@angular/router";
 import {routePaths} from "../../app.routes";
 import {MapComponent} from './components/map-question/map.component';
+import {ImageComponent} from "./components/image-question/image.component";
 
 @Component({
   selector: 'app-question-page',
   standalone: true,
-  imports: [CommonModule, MultipleChoiceComponent, RouterModule, MapComponent],
+  imports: [CommonModule, MultipleChoiceComponent, RouterModule, MapComponent, ImageComponent],
   template: `<div class="page-container" *ngIf="currentQuestion">
                     <app-multiple-choice  *ngIf="currentQuestionType === QuestionType.MultipleChoice" (answer)="answerQuestion($event)" [answers]="getMultipleChoiceAnswers(currentQuestion)" [question]="currentQuestion.label" [readonly]="readonly"></app-multiple-choice>
                    <app-map-question *ngIf="currentQuestionType === QuestionType.Map" [question]="currentQuestion.label"  (answer)="answerQuestion($event)"></app-map-question>
+                   <app-image-question *ngIf="currentQuestionType === QuestionType.Image"></app-image-question>
   </div>`,
   styleUrl: './question-page.component.scss'
 })
@@ -41,6 +43,9 @@ export class QuestionPageComponent {
         }
         if (GameService.isMapQuestion(message.question)) {
           this.currentQuestionType = QuestionType.Map
+        }
+        if (GameService.isImageQuestion(message.question)) {
+          this.currentQuestionType = QuestionType.Image
         }
       }
       if (message.type === 'allPlayersAnswered') {

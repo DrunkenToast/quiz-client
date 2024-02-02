@@ -47,8 +47,10 @@ export class GameService {
     return question.type === QuestionType.MultipleChoice;
   }
   public static isMapQuestion(question: CommonQuestion): question is MapQuestion {
-      console.log(question.type === QuestionType.Map,question.type, QuestionType.Map)
-      return question.type === QuestionType.Map;
+    return question.type === QuestionType.Map;
+  }
+  public static isImageQuestion(question: CommonQuestion): question is MapQuestion {
+    return question.type === QuestionType.Image;
   }
 }
 
@@ -69,7 +71,8 @@ export enum GameState {
 export enum QuestionType {
   MultipleChoice,
   Buzzer,
-  Map
+  Map,
+  Image
 }
 
 export interface CommonQuestion {

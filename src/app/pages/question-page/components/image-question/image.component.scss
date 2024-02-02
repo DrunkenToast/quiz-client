@@ -1,0 +1,22 @@
+.container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    .title {
+        height: 40%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+  .image {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  }
+}

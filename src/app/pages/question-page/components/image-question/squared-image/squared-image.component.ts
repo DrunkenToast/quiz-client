@@ -1,0 +1,83 @@
+import {AfterViewChecked, Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
+import {CommonModule} from "@angular/common";
+
+@Component({
+    selector: 'app-image-squares',
+    standalone: true,
+    imports: [CommonModule],
+    styleUrls: ['./squared-image.component.scss'],
+    template: `
+        <div class="image-container">
+            <img #imageElement [ngClass]="{hidden: !showImage}" [src]="imageUrl"
+                 alt="Image with disappearing squares" (load)="initImage()">
+            <div *ngFor="let square of squares" class="square" [style.width.px]="squareWidth"
+                 [style.height.px]="squareHeight" [style.top.px]="square.heightIndex * squareHeight"
+                 [style.left.px]="square.widthIndex * squareWidth"></div>
+            <div class="square" [style.width.px]="squareWidth * numberOfSquares"
+                 [style.height.px]="numberOfSquares" [style.top.px]="numberOfSquares * squareHeight"
+                 [style.left.px]="0"></div>
+            <div class="square" [style.width.px]="numberOfSquares"
+                 [style.height.px]="numberOfSquares * squareHeight" [style.top.px]="0"
+                 [style.left.px]="numberOfSquares * squareWidth"></div>
+        </div>`
+})
+export class ImageSquaresComponent implements OnInit {
+    @Input()
+    public imageUrl: string | undefined;
+    @Input()
+    public numberOfSquares: number = 8;
+
+    @ViewChild('imageElement') imageElement: ElementRef | undefined;
+
+    public showImage = false;
+    public squares: {heightIndex: number, widthIndex: number }[] = [];
+    public squareWidth: number = 5;
+    public squareHeight: number = 5;
+
+    constructor() {}
+
+    ngOnInit(): void {
+        this.initializeSquares();
+    }
+
+    initImage(): void {
+        this.squareWidth = Math.floor(this.imageElement?.nativeElement.width / this.numberOfSquares); // Calculate square size based on image width
+        this.squareHeight = Math.floor(this.imageElement?.nativeElement.height / this.numberOfSquares); // Calculate square size based on image width
+        console.log(this.squareHeight)
+        setTimeout(() => {
+            this.showImage = true;
+        }, 1000)
+        setTimeout(() => {
+            this.removeTile();
+        }, 2000)
+    }
+
+    removeTile(): void {
+        setTimeout(() => {
+            if (this.squares.length > 0) {
+                this.squares.pop();
+            }
+            this.removeTile();
+        }, 250);
+    }
+
+
+    private initializeSquares(): void {
+        for (let i = 0; i < this.numberOfSquares; i++) {
+            for (let j = 0; j < this.numberOfSquares; j++) {
+                this.squares.push({
+                    heightIndex: i,
+                    widthIndex: j
+                });
+            }
+        }
+        this.squares = this.shuffleArray(this.squares)
+    }
+    private shuffleArray(array: any[]): any[] {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+}
