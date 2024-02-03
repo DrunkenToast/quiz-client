@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { WebsocketService } from './service/websocket.service';
 
 @Component({
@@ -12,10 +12,12 @@ import { WebsocketService } from './service/websocket.service';
 </div>`,
   styleUrl: './app.component.scss'
 })
-export class AppComponent {
-  constructor(websocketService: WebsocketService, router: Router) {
-    if (websocketService.name === undefined) {
-      // router.navigateByUrl('/')
-    }
+export class AppComponent implements OnInit{
+  constructor(public websocketService: WebsocketService, public router: Router) {
   }
+  ngOnInit(): void {
+    if (window.location.pathname !== '/host' && this.websocketService.name === undefined) {
+      this.router.navigateByUrl('/')
+    }
+    }
 }

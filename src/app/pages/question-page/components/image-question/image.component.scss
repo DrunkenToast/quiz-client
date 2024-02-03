@@ -12,6 +12,8 @@
     flex: 1;
     overflow: hidden;
     position: relative;
+    display: flex;
+    justify-content: center;
     img {
       position: absolute;
       top: 50%;

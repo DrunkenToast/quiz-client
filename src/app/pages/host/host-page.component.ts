@@ -44,6 +44,7 @@ export class HostPageComponent implements OnInit, AfterContentChecked {
       this.websocketService.getPlayers();
       this.websocketService.getGameState();
     } else {
+      this.gameService.enableHost();
       this.websocketService.connect().subscribe(connected => {
         this.websocketService.getPlayers();
         this.websocketService.getGameState();

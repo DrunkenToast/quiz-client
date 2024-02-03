@@ -72,6 +72,14 @@ export class WebsocketService {
 
     this.send(payload);
   }
+  guesse() {
+    const payload = JSON.stringify({
+      type: 'guesse',
+      name: this.name,
+    });
+
+    this.send(payload);
+  }
   pulse(): void {
     setTimeout(() => {
       if (!this.name) {
