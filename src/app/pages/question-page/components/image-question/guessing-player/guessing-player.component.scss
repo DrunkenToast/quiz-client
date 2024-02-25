@@ -1,0 +1,27 @@
+
+  .guessing-player {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    display: flex;
+    gap: 40px;
+    .plus, .minus{
+      width: 80px;
+      height: 80px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      font-size: 60px;
+      transform: rotate(90deg);
+      padding-bottom: 10px;
+    }
+    .plus {
+      background-color: green;
+    }
+    .minus {
+      background-color: red;
+    }
+  }

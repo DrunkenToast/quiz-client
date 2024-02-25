@@ -1,0 +1,71 @@
+.container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  justify-content: center;
+    .title {
+        height: 60%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      font-size: 140px;
+    }
+    .answers {
+        display: grid;
+        grid-template-columns: 1fr;
+        row-gap: 20px;
+        .answer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            .button {
+                overflow: hidden;
+                white-space: nowrap;
+                width: 90%;
+                border-radius: 5px;
+                font-size: 70px;
+            }
+        }
+        padding-bottom: 60px;
+    }
+    .footer {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+}
+
+
+/* Define a keyframe animation for enlarging the button */
+@keyframes enlargeButton {
+    from {
+      transform: scale(1); /* Initial scale */
+    }
+    to {
+      transform: scale(1.1); /* Enlarged scale */
+    }
+  }
+  
+  /* Apply the animation to the button */
+  .button {
+    /* Other button styles */
+    transition: transform 0.3s ease; /* Smooth transition for the animation */
+    height: 120px;
+  }
+  
+  /* Define the hover effect */
+  .button:hover:not([disabled]):not(.readonly) {
+    animation: enlargeButton 0.3s forwards; /* Apply the enlargeButton animation on hover */
+  }
+  .selected {
+    transform: scale(1.1); /* Enlarged scale */
+    background-color: #FF6438;
+  }
+
+  @media only screen and (min-width: 600px) {
+
+    .answers {
+        display: grid;
+        grid-template-columns: 1fr 1fr !important;
+  }
+}

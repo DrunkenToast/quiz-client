@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import {Component, EventEmitter, Input, Output} from '@angular/core';
 
 @Component({
   selector: 'app-fun-button',
@@ -15,12 +15,16 @@ export class FunButtonComponent {
 
     public isPressed = false;
 
+    @Input()
+    public canClick: boolean = true;
     @Output()
     public pressed: EventEmitter<void> = new EventEmitter();
 
     public onPressed() {
-        this.isPressed = true;
-        this.pressed.emit();
+        if (this.canClick && !this.isPressed) {
+            this.isPressed = true;
+            this.pressed.emit();
+        }
     }
 
 }

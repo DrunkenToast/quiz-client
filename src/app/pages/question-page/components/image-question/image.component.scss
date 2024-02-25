@@ -7,10 +7,10 @@
         display: flex;
         justify-content: center;
         align-items: center;
+      font-size: 140px;
     }
   .image {
     flex: 1;
-    overflow: hidden;
     position: relative;
     display: flex;
     justify-content: center;
@@ -21,4 +21,13 @@
       transform: translate(-50%, -50%);
     }
   }
+  .guessing-player {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}
+img {
+  max-height: 450px;
 }

@@ -1,32 +1,37 @@
-import {AfterContentChecked, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {
+  AfterContentChecked,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Ng2FittextModule } from 'ng2-fittext';
 import * as L from 'leaflet';
 
 @Component({
   selector: 'app-map-question',
   standalone: true,
-  imports: [CommonModule, Ng2FittextModule, CommonModule],
+  imports: [CommonModule, CommonModule],
   template: `<div class="container" >
-    <div #titleParent class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': showQuestion}" [fittext]="true" [container]="titleParent" [modelToWatch]="showQuestion">{{question}}</div></div>
-      <div class="spacer"></div>
-      <div class="map">
-        <div id="map" style="height: 400px;"></div>
-        <div class="confirm"><button (click)="confirmPlacement()" [disabled]="!marker">Confirm Placement</button></div>
+    <div #titleParent class="title pulse" *ngIf="readonly"><div class="hidden"  [ngClass]="{'fadeIn': true}">{{question}}</div></div>
+      <div class="map" [ngStyle]="{'position': !readonly ? 'block' : 'absolute',  'left': !readonly ? '0' : '-200vw'}">
+        <div id="map" style="height: 55vh;"></div>
+        <div class="confirm"><button (click)="confirmPlacement()" [disabled]="!marker || hasConfirmed">{{hasConfirmed ? 'Confirmed' : 'Confirm location'}}</button></div>
       </div>
   </div>`,
   styleUrl: './map.component.scss'
 })
-export class MapComponent implements AfterContentChecked, OnInit {
-  public showQuestion: boolean = false;
+export class MapComponent implements OnInit {
   @Input()
   public question: string | undefined;
-
   @Input()
   public readonly: boolean = false;
-
   @Output()
   public answer: EventEmitter<{ lat: number, long: number }> = new EventEmitter();
+  public hasConfirmed: boolean = false;
   map: any;
   marker: any;
   constructor(){
@@ -41,7 +46,7 @@ export class MapComponent implements AfterContentChecked, OnInit {
 
   
   public initMap() {
-    this.map = L.map('map').setView([50.8795889, 4.7009319], 13);
+    this.map = L.map('map').setView([0, 0], 2);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -53,28 +58,29 @@ export class MapComponent implements AfterContentChecked, OnInit {
   }
 
   placeMarker(location: L.LatLng) {
+    const  hatchMarker = L.icon({
+      iconUrl: '/assets/hatch_marker.png',
+      iconSize:     [38, 38], // size of the icon
+    });
     if (this.marker) {
       this.marker.setLatLng(location);
-      console.log({lat: location.lat, long: location.lng});
     } else {
-      this.marker = L.marker(location).addTo(this.map);
+      this.marker = L.marker(location, {
+        icon: hatchMarker
+      }).addTo(this.map);
     }
   }
 
   confirmPlacement() {
     if (this.marker) {
       const latLong = this.marker.getLatLng();
-      console.log({lat: latLong.lat, long: latLong.lng});
       this.answerQuestion({lat: latLong.lat, long: latLong.lng})
+      this.hasConfirmed = true;
     }
   }
-
-  ngAfterContentChecked(): void {
-        setTimeout(() => {
-          this.showQuestion = true
-        },500)
-  }
-  ngOnInit(): void {
-    this.initMap();
+  ngOnInit() {
+    setTimeout(() => {
+      this.initMap();
+    }, 1000)
   }
 }

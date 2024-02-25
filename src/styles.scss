@@ -5,13 +5,26 @@
     src: url(./assets/font/ArchivoBlack-Regular.ttf);
   }
 
-html, body {
-    margin: 0;
+html {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+} body {
+    margin-top: 7vh;
     padding: 0;
     overflow: hidden;
     color: white;
+    background-color: #080808;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
+body, *{
+  touch-action: none;
+  user-select: none;
+}
 
 button {
   user-select: none;
@@ -57,8 +70,8 @@ input {
 }
 .page-container {
     width: calc(100vw - 40px);
-    height: calc(100vh - 40px);
-    background-color: #080808;
+    height: calc(75vh - 40px);
+    background-color:#080808;
     padding: 20px;
 }
 

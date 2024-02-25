@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import {Component, OnDestroy} from '@angular/core';
 import { WebsocketService } from '../../service/websocket.service';
 import { Router, RouterModule } from '@angular/router';
-import { routePaths, routes } from '../../app.routes';
+import { RoutePaths, routes } from '../../app.routes';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { switchMap } from 'rxjs';
+import {Subject, switchMap, takeUntil, takeWhile} from 'rxjs';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -11,18 +11,24 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [RouterModule, ReactiveFormsModule, CommonModule],
   template: `<div class="page-container">
+    <div class="spacer"></div>
     <div class="logo-container"><img class="logo" src="/assets/logo.jpg"></div>
     <form class="form" [formGroup]=registrationForm>
-      <input formControlName="name" type="text" placeholder="Name">
+      <input formControlName="name" type="text" placeholder="Name" (blur)="onNameBlur()">
       <div>Tap the image below to switch profile pictures</div>
       <div class="profile-picture" (click)="getRandomProfilePictureIndex()"><img [src]="'/assets/chickens/' + currentProfileIndex + '.jpg'" alt=""></div>
-      <button class="register-button" (click)="register()" [disabled]="!registrationForm.valid">REGISTER</button>
+      <button class="register-button" (mousedown)="register()" [disabled]="!registrationForm.valid">REGISTER</button>
       <div *ngIf="error !== ''">{{error}}</div>
     </form>
+    <div class="spacer"></div>
+    <div class="spacer"></div>
+
   </div>`,
   styleUrl: './register-page.component.scss'
 })
-export class RegisterPageComponent {
+export class RegisterPageComponent  implements OnDestroy {
+  private destroy$ = new Subject<void>();
+
   public error = "";
   public currentProfileIndex = 1;
   registrationForm = new FormGroup({
@@ -31,13 +37,13 @@ export class RegisterPageComponent {
   
   constructor(private websocketService: WebsocketService,  private router: Router) {
     this.getRandomProfilePictureIndex()
-    this.websocketService.connect().subscribe(connected => {})
-    this.websocketService.onMessage().subscribe(payload => {
+    this.websocketService.connect().pipe(takeUntil(this.destroy$)).subscribe(connected => {})
+    this.websocketService.onMessage().pipe(takeUntil(this.destroy$)).subscribe(payload => {
       const message = JSON.parse(payload.data);
       if (message.type === 'register') {
         if (message.status === 'true') {
           this.websocketService.setName(this.registrationForm.controls.name.value!)
-          this.router.navigateByUrl(routePaths.queue)
+          this.router.navigateByUrl(RoutePaths.queue)
         } else {
           this.error = 'Username already exists'
         }
@@ -48,10 +54,20 @@ export class RegisterPageComponent {
   public getRandomProfilePictureIndex(): void {
     this.currentProfileIndex = Math.floor(Math.random() * 17) + 1;
   }
-  public register(): void {
+  public onNameBlur(): void {
+    setTimeout(() => {
+      window.scrollTo(1, 1); // values are x,y-offset
+    }, 0)
+  }
+  public async register(): Promise<void> {
+
     if (!this.registrationForm.controls.name.value)
       return;
     this.websocketService.register(this.registrationForm.controls.name.value, this.currentProfileIndex.toString())
- 
+
+  }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

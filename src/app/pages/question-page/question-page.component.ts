@@ -1,44 +1,73 @@
-import {Component} from '@angular/core';
+import {Component, OnDestroy} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {MultipleChoiceComponent} from './components/multiple-choice-question/multiple-choice.component';
 import {
   CommonQuestion,
-  GameService,
+  GameService, ImageQuestion,
   MapQuestion,
-  MultipleChoiceQuestion,
+  MultipleChoiceQuestion, PlayerData,
   QuestionType
 } from '../../service/game.service';
 import {WebsocketService} from '../../service/websocket.service';
 import {Router, RouterModule} from "@angular/router";
-import {routePaths} from "../../app.routes";
+import {RoutePaths} from "../../app.routes";
 import {MapComponent} from './components/map-question/map.component';
-import {ImageComponent} from "./components/image-question/image.component";
+import {ImageComponent, ImageDistortionType} from "./components/image-question/image.component";
+import {PlayerimageComponent} from "../queue-page/components/player-image.component";
+import {Subject, takeUntil} from "rxjs";
+import {
+  MultipleChoiceBuzzerComponent
+} from "./components/multiple-choice-buzzer-question/multiple-choice-buzzer.component";
 
 @Component({
   selector: 'app-question-page',
   standalone: true,
-  imports: [CommonModule, MultipleChoiceComponent, RouterModule, MapComponent, ImageComponent],
-  template: `<div class="page-container" *ngIf="currentQuestion">
-                    <app-multiple-choice  *ngIf="currentQuestionType === QuestionType.MultipleChoice" (answer)="answerQuestion($event)" [answers]="getMultipleChoiceAnswers(currentQuestion)" [question]="currentQuestion.label" [readonly]="readonly"></app-multiple-choice>
-                   <app-map-question *ngIf="currentQuestionType === QuestionType.Map" [question]="currentQuestion.label"  (answer)="answerQuestion($event)" [readonly]="readonly"></app-map-question>
-                   <app-image-question *ngIf="currentQuestionType === QuestionType.Image" [readonly]="readonly" (guess)="guesse()"></app-image-question>
-  </div>`,
+  imports: [CommonModule, MultipleChoiceComponent,MultipleChoiceBuzzerComponent, RouterModule, MapComponent, ImageComponent, PlayerimageComponent],
+  template: `
+    <div class="page-container" *ngIf="currentQuestion">
+      <app-multiple-choice *ngIf="currentQuestionType === QuestionType.MultipleChoice" (answer)="answerQuestion($event)"
+                           [answers]="getMultipleChoiceAnswers(currentQuestion)" [question]="currentQuestion.label"
+                           [readonly]="readonly"></app-multiple-choice>
+      <app-multiple-choice-buzzer *ngIf="currentQuestionType === QuestionType.MultipleChoiceBuzzer"
+                                  (hasGuessedCorrect)="hasGuessedCorrect($event)"
+                                  [guessingPlayer]="guessingPlayer"
+                                  (guess)="guesse()"
+                                  [question]="currentQuestion.label"
+                                  [readonly]="readonly"
+      ></app-multiple-choice-buzzer>
+      <app-map-question *ngIf="currentQuestionType === QuestionType.Map" [question]="currentQuestion.label"
+                        (answer)="answerQuestion($event)" [readonly]="readonly"></app-map-question>
+      <app-image-question *ngIf="currentQuestionType === QuestionType.Image" [guessingPlayer]="guessingPlayer"
+                          [readonly]="readonly" (guess)="guesse()"
+                          [imageUrl]="getImageQuestionUrl(currentQuestion)"
+                          [distortion]="getImageQuestionDistrotion(currentQuestion)"
+                            (hasGuessedCorrect)="hasGuessedCorrect($event)"></app-image-question>
+      <div class="footer" *ngIf="(readonly && remainingPlayers && remainingPlayers.length > 0) && currentQuestionType !== QuestionType.Image && currentQuestionType !== QuestionType.MultipleChoiceBuzzer">
+        <app-player-image *ngFor="let player of remainingPlayers" [player]="player"></app-player-image>
+      </div>
+    </div>`,
   styleUrl: './question-page.component.scss'
 })
-export class QuestionPageComponent {
+export class QuestionPageComponent implements OnDestroy {
+  private destroy$ = new Subject<void>();
+
   public QuestionType = QuestionType;
-  public GameService = GameService;
   public currentQuestionType: QuestionType | undefined;
   public readonly: boolean = true;
-  public currentQuestion: MultipleChoiceQuestion | MapQuestion | undefined;
+  public currentQuestion: MultipleChoiceQuestion | MapQuestion | ImageQuestion | undefined;
+  public guessingPlayer: PlayerData | undefined;
+  public remainingPlayers: PlayerData[] | undefined;
 
   constructor(private gameService: GameService, private websocketService: WebsocketService, private router: Router) {
     this.readonly = this.gameService.isHost;
     this.websocketService.getCurrentQuestion();
-    this.websocketService.onMessage().subscribe(payload => {
+    this.websocketService.onMessage().pipe(takeUntil(this.destroy$)).subscribe(payload => {
       const message = JSON.parse(payload.data);
       if (message.type === 'currentQuestion') {
         this.currentQuestion = message.question
+        if (GameService.isMultipleChoiceBuzzerQuestion(message.question)) {
+          this.currentQuestionType = QuestionType.MultipleChoiceBuzzer
+        }
         if (GameService.isMultipleChoiceQuestion(message.question)) {
           this.currentQuestionType = QuestionType.MultipleChoice
         }
@@ -48,16 +77,29 @@ export class QuestionPageComponent {
         if (GameService.isImageQuestion(message.question)) {
           this.currentQuestionType = QuestionType.Image
         }
+        if (message.question.guessingPlayer) {
+          this.guessingPlayer = message.question.guessingPlayer;
+        }
       }
       if (message.type === 'allPlayersAnswered') {
-        this.router.navigateByUrl(routePaths.host);
+        this.router.navigateByUrl(RoutePaths.overview);
       }
-    })
+      if (message.type === "playerGuessed") {
+        this.guessingPlayer = message.player
+      }
+      if (message.type === 'remainingPlayers') {
+        this.remainingPlayers = message.players;
+      }
+    });
   }
 
   // Guessing notifies other clients you have guessed and will stop time events.
   public guesse() {
     this.websocketService.guesse();
+  }
+
+  public hasGuessedCorrect(isCorrect: boolean) {
+    this.websocketService.guesseIsCorrect(isCorrect);
   }
 
   // AnswerQuestion will send a message to the API with the selected answer. If all player answered then we will receive an event
@@ -66,5 +108,16 @@ export class QuestionPageComponent {
   }
   public getMultipleChoiceAnswers(question: CommonQuestion): string[] {
     return (question as MultipleChoiceQuestion).answers
+  }
+  public getImageQuestionUrl(question: CommonQuestion): string {
+    return (question as ImageQuestion).imageUrl
+  }
+  public getImageQuestionDistrotion(question: CommonQuestion): ImageDistortionType {
+    return (question as ImageQuestion).distortion
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

@@ -3,10 +3,10 @@
     display: flex;
     flex-direction: column;
     .title {
-        height: 40%;
         display: flex;
         justify-content: center;
         align-items: center;
+      font-size: 140px;
     }
     .map {
       .confirm {

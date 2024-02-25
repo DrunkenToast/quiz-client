@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import {Component, OnDestroy} from '@angular/core';
 import { WebsocketService } from '../../service/websocket.service';
 import { PlayerCardComponent } from './components/player-card.component';
 import {GameService, GameState, PlayerData} from '../../service/game.service';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { routePaths } from '../../app.routes';
+import { RoutePaths } from '../../app.routes';
+import {Subject, takeUntil} from "rxjs";
 
 @Component({
   selector: 'app-queue-page',
@@ -19,20 +20,27 @@ import { routePaths } from '../../app.routes';
 </div>`,
   styleUrl: './queue-page.component.scss'
 })
-export class QueuePageComponent {
+export class QueuePageComponent implements OnDestroy{
+  private destroy$ = new Subject<void>();
+
   public players: PlayerData[] = []
   constructor(private websocketService: WebsocketService, public router: Router, public gameService: GameService) {
     this.websocketService.getGameState();
-    this.websocketService.onMessage().subscribe(payload => {
+    this.websocketService.getPlayers();
+    this.websocketService.onMessage().pipe(takeUntil(this.destroy$)).subscribe(payload => {
       const message = JSON.parse(payload.data);
       if (message.type === 'playerList') {
         this.players = message.players.filter((x: PlayerData) => x.connected);
       }
       if (message.type === 'gameState') {
         if (message.status === GameState.waiting_for_answers) {
-          this.router.navigateByUrl(routePaths.question)
+          this.router.navigateByUrl(RoutePaths.question)
         }
       }
     })
+  }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

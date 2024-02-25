@@ -1,0 +1,17 @@
+.image-container {
+  position: relative;
+  display: inline-block;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.blurred {
+  filter: blur(10px); /* Reduced blur amount */
+}
+img {
+  max-height: 450px;
+}

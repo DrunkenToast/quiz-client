@@ -3,16 +3,23 @@ import { RegisterPageComponent } from './pages/register-page/register-page.compo
 import { QueuePageComponent } from './pages/queue-page/queue-page.component';
 import { QuestionPageComponent } from './pages/question-page/question-page.component';
 import { HostPageComponent } from './pages/host/host-page.component';
+import {OverviewPageComponent} from "./pages/overview/overview-page.component";
+import {NotFoundPageComponent} from "./pages/notFound/not-found-page.component";
 
-export class routePaths {
+export class RoutePaths {
     public static queue = 'queue'
     public static question = 'question'
     public static host = 'host'
+    public static overview = 'overview'
+    public static register = 'register'
+    public static notFound = 'notFound'
 }
 
 export const routes: Routes = [
-    { path: routePaths.host, component: HostPageComponent },
-    { path: routePaths.queue, component: QueuePageComponent },
-    { path: routePaths.question, component: QuestionPageComponent },
-    { path: '**', component: RegisterPageComponent },
+    { path: RoutePaths.overview, component: OverviewPageComponent },
+    { path: RoutePaths.host, component: HostPageComponent },
+    { path: RoutePaths.queue, component: QueuePageComponent },
+    { path: RoutePaths.question, component: QuestionPageComponent },
+    { path: RoutePaths.register, component: RegisterPageComponent },
+    { path: '**', component: NotFoundPageComponent },
 ];

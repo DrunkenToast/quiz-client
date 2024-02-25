@@ -12,7 +12,7 @@ import { PlayerimageComponent } from './player-image.component';
      <app-player-image [player]="player"></app-player-image>
       <div class="player-info">
         <div class="name">{{player.name}}</div>
-        <div class="score">{{player.score}} Points</div>
+        <div class="score" *ngIf="showPoints">{{player.score}} Points</div>
       </div>
       
     </div>`,
@@ -21,4 +21,6 @@ import { PlayerimageComponent } from './player-image.component';
 export class PlayerCardComponent {
   @Input()
   public player: PlayerData | undefined;
+  @Input()
+  public showPoints: boolean = true;
 }

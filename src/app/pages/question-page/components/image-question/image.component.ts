@@ -1,44 +1,62 @@
-import {AfterContentChecked, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {AfterContentChecked, Component, EventEmitter, Input, OnChanges, OnInit, Output} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Ng2FittextModule } from 'ng2-fittext';
-import * as L from 'leaflet';
-import {ImageSquaresComponent} from "./squared-image/squared-image.component";
+import {ImageBlurComponent} from "./blur-image/blur-image.component";
 import { FunButtonComponent } from '../fun-button/fun-button.component';
+import {PlayerData} from "../../../../service/game.service";
+import {PlayerCardComponent} from "../../../queue-page/components/player-card.component";
+import {GuessingPlayerComponent} from "./guessing-player/guessing-player.component";
+import {ImageSquaresComponent} from "./squared-image/squared-image.component";
 
 @Component({
   selector: 'app-image-question',
   standalone: true,
-  imports: [CommonModule, Ng2FittextModule, ImageSquaresComponent, FunButtonComponent],
+  imports: [CommonModule, ImageBlurComponent,ImageSquaresComponent, FunButtonComponent, PlayerCardComponent, GuessingPlayerComponent],
   template: `<div class="container" >
     <ng-container *ngIf="readonly">
-    <div #titleParent class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': showQuestion}" [fittext]="true" [container]="titleParent" [modelToWatch]="showQuestion">GUESS</div></div>
-      <div class="image">
-        <app-image-squares imageUrl="https://www.alleycat.org/wp-content/uploads/2019/03/FELV-cat.jpg" [numberOfSquares]="20"></app-image-squares>
+    <div #titleParent class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': true}">GUESS</div></div>
+      <div class="image" *ngIf="distortion === ImageDistortionType.blocks">
+        <app-image-squares [imageUrl]="imageUrl" [stopAnimation]="guessingPlayer !== undefined" [numberOfSquares]="20"></app-image-squares>
+      </div>
+      <div class="image" *ngIf="distortion === ImageDistortionType.none">
+        <img [src]="imageUrl">
+      </div>
+      <div class="image" *ngIf="distortion === ImageDistortionType.blur">
+        <app-image-blur [imageUrl]="imageUrl"></app-image-blur>
+      </div>
+      <div class="guessing-player" *ngIf="guessingPlayer">
+        <app-guessing-player (isCorrect)="hasGuessedCorrect.emit($event)"  [player]="guessingPlayer"></app-guessing-player>
       </div>
     </ng-container>
     <ng-container *ngIf="!readonly">
-      <app-fun-button (pressed)="guesse()"></app-fun-button>
+      <app-fun-button [canClick]="guessingPlayer === undefined" (pressed)="guesse()"></app-fun-button>
     </ng-container>
   </div>`,
   styleUrl: './image.component.scss'
 })
-export class ImageComponent implements AfterContentChecked {
-  public showQuestion: boolean = false;
+export class ImageComponent {
+  public ImageDistortionType = ImageDistortionType;
   @Input()
   public readonly: boolean = false;
+  @Input()
+  public guessingPlayer: PlayerData | undefined;
+  @Input()
+  public imageUrl: string | undefined;
+  @Input()
+  public distortion: ImageDistortionType = ImageDistortionType.none;
 
   @Output()
   public guess: EventEmitter<void> = new EventEmitter()
+  @Output()
+  public hasGuessedCorrect: EventEmitter<boolean> = new EventEmitter()
   constructor(){
   }
 
   public guesse() {
         this.guess.emit()
   }
-
-  ngAfterContentChecked(): void {
-        setTimeout(() => {
-          this.showQuestion = true
-        },500)
-  }
+}
+export enum ImageDistortionType {
+  'blocks',
+  'blur',
+  'none'
 }

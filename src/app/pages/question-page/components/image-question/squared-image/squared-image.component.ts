@@ -1,4 +1,13 @@
-import {AfterViewChecked, Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
+import {
+    AfterViewChecked,
+    Component,
+    ElementRef,
+    Input,
+    OnChanges,
+    OnInit,
+    SimpleChanges,
+    ViewChild
+} from '@angular/core';
 import {CommonModule} from "@angular/common";
 
 @Component({
@@ -21,11 +30,13 @@ import {CommonModule} from "@angular/common";
                  [style.left.px]="numberOfSquares * squareWidth"></div>
         </div>`
 })
-export class ImageSquaresComponent implements OnInit {
+export class ImageSquaresComponent implements OnInit, OnChanges {
     @Input()
     public imageUrl: string | undefined;
     @Input()
     public numberOfSquares: number = 8;
+    @Input()
+    public stopAnimation: boolean = false;
 
     @ViewChild('imageElement') imageElement: ElementRef | undefined;
 
@@ -33,22 +44,23 @@ export class ImageSquaresComponent implements OnInit {
     public squares: {heightIndex: number, widthIndex: number }[] = [];
     public squareWidth: number = 5;
     public squareHeight: number = 5;
+    public pauseAnimation = false;
 
     constructor() {}
 
     ngOnInit(): void {
+        console.log('on init blocks')
         this.initializeSquares();
     }
 
     initImage(): void {
         this.squareWidth = Math.floor(this.imageElement?.nativeElement.width / this.numberOfSquares); // Calculate square size based on image width
         this.squareHeight = Math.floor(this.imageElement?.nativeElement.height / this.numberOfSquares); // Calculate square size based on image width
-        console.log(this.squareHeight)
         setTimeout(() => {
             this.showImage = true;
         }, 1000)
         setTimeout(() => {
-            this.removeTile();
+                this.removeTile();
         }, 2000)
     }
 
@@ -57,7 +69,9 @@ export class ImageSquaresComponent implements OnInit {
             if (this.squares.length > 0) {
                 this.squares.pop();
             }
-            this.removeTile();
+            if (!this.stopAnimation) {
+                this.removeTile();
+            }
         }, 250);
     }
 
@@ -79,5 +93,17 @@ export class ImageSquaresComponent implements OnInit {
             [array[i], array[j]] = [array[j], array[i]];
         }
         return array;
+    }
+
+    ngOnChanges(changes: SimpleChanges): void {
+        console.log('on changes blocks')
+
+        if (changes && changes['stopAnimation'] !== undefined) {
+            if (changes['stopAnimation'].currentValue === false && changes['stopAnimation'].currentValue !== changes['stopAnimation'].previousValue) {
+                setTimeout(() => {
+                    this.removeTile();
+                }, 200)
+            }
+        }
     }
 }

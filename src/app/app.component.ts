@@ -1,23 +1,56 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { WebsocketService } from './service/websocket.service';
+import {RoutePaths} from "./app.routes";
+import {Subject, takeUntil} from "rxjs";
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
-    template: `<div>
-      <router-outlet></router-outlet>
+    template: `<div class="router-container">
+      <router-outlet *ngIf="initialized"></router-outlet>
 </div>`,
   styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit{
+export class AppComponent implements OnInit, OnDestroy{
+  private destroy$ = new Subject<void>();
+
+  public initialized = false;
   constructor(public websocketService: WebsocketService, public router: Router) {
   }
-  ngOnInit(): void {
-    if (window.location.pathname !== '/host' && this.websocketService.name === undefined) {
-      this.router.navigateByUrl('/')
+  async ngOnInit(): Promise<void> {
+    if (window.location.pathname === '/host') {
+      this.initialized = true;
+      return;
     }
+    const storedName = localStorage.getItem('user_name');
+    if (!storedName) {
+      this.initialized = true;
+      this.router.navigateByUrl(RoutePaths.register);
+    } else {
+      const confirmMessage = `A previous name "${storedName}" is found. Do you want to continue with this name?`;
+      if (confirm(confirmMessage)) {
+        // Continue with the stored name
+        this.websocketService.setName(storedName); // Set the name in the WebSocket service
+        this.websocketService.connect().pipe(takeUntil(this.destroy$)).subscribe(() => {
+          console.log('WebSocket connection re-established.');
+          this.websocketService.register(storedName, 'idk')
+          this.router.navigateByUrl(RoutePaths.queue);
+          this.initialized = true;
+        });
+      } else {
+        // Delete the stored name and redirect to the login page
+        localStorage.removeItem('user_name');
+        this.router.navigateByUrl('/');
+        window.location.reload();
+        this.initialized = true;
+      }
     }
+  }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 }

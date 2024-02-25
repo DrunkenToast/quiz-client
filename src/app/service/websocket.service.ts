@@ -12,12 +12,12 @@ export class WebsocketService {
 
   connect(): Observable<void>  {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-      this.socket = new WebSocket('ws://localhost:9231');
-      this.pulse();
+      this.socket = new WebSocket('ws://192.168.8.156:5555');
       this.socket.addEventListener('close', () => {
         this.socket?.close();
       });
       this.socket.addEventListener('open', () => {
+        console.log('Connection opened')
         this.connectionSubject.next(); // Trigger emission of value when connection is established
       });
     }
@@ -48,6 +48,7 @@ export class WebsocketService {
     this.send(payload);
   }
   register(name: string, profilePictureId: string) {
+    localStorage.setItem('user_name', name); // Store the user's name in localStorage
     const registrationMessage = JSON.stringify({
       type: 'register',
       name: name,
@@ -80,20 +81,13 @@ export class WebsocketService {
 
     this.send(payload);
   }
-  pulse(): void {
-    setTimeout(() => {
-      if (!this.name) {
-        this.pulse();
-        return;
-      }
-      const hearthBeatMessage = JSON.stringify({
-        type: 'hearthbeat',
-        name: this.name
+  guesseIsCorrect(isCorrect: boolean) {
+    const payload = JSON.stringify({
+      type: 'submitGuesse',
+      isCorrect: isCorrect,
+    });
 
-      });  
-      this.send(hearthBeatMessage);
-      this.pulse();
-    }, 3000)
+    this.send(payload);
   }
 
   send(message: string): void {
