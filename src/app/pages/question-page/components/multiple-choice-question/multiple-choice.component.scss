@@ -23,8 +23,12 @@
                 white-space: nowrap;
                 width: 90%;
                 border-radius: 5px;
-                font-size: 70px;
+                //font-size: 70px;
             }
+          .answer-button {
+            width: 85vw;
+            height: 15vh;
+          }
         }
         padding-bottom: 60px;
     }
@@ -66,6 +70,5 @@
 
     .answers {
         display: grid;
-        grid-template-columns: 1fr 1fr !important;
-  }
+    }
 }

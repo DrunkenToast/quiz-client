@@ -1,7 +1,7 @@
 import {AfterContentChecked, Component, OnDestroy, OnInit} from '@angular/core';
 import { WebsocketService } from '../../service/websocket.service';
 import {GameService, GameState, PlayerData} from '../../service/game.service';
-import { CommonModule } from '@angular/common';
+import {CommonModule, NgOptimizedImage} from '@angular/common';
 import { PlayerCardComponent } from '../queue-page/components/player-card.component';
 import { Router, RouterModule } from '@angular/router';
 import { RoutePaths } from '../../app.routes';
@@ -10,7 +10,7 @@ declare var particlesJS: any;
 @Component({
   selector: 'app-overview-page',
   standalone: true,
-  imports: [PlayerCardComponent, CommonModule, RouterModule],
+  imports: [PlayerCardComponent, CommonModule, RouterModule, NgOptimizedImage],
   template: `<div class="page-container">
     <div id="particles-js" style="position: absolute; width: 100%; height: 100%;"></div>
   <div class="title pulse" *ngIf="gameState === GameState.waiting_to_start || isHost">JOIN NOW! <br> ROOM CODE {{roomCode}}</div>
@@ -20,7 +20,10 @@ declare var particlesJS: any;
   </div>
   <button class="start" (click)="start()" *ngIf="gameState === GameState.waiting_to_start">START</button>
   <button class="start" (click)="nextQuestion()" *ngIf="gameState !== GameState.waiting_to_start && isHost && waitingForNextQuestion && gameState !== GameState.finished ">NEXT QUESTION</button>
-</div>`,
+  <div *ngIf="isHost && additionUrl !== undefined" class="image-popup">
+    <img [src]="additionUrl" alt="Popup Image" (click)="closeImagePopup()">
+  </div>
+  </div>`,
   styleUrl: './overview-page.component.scss'
 })
 export class OverviewPageComponent implements OnInit, OnDestroy {
@@ -31,6 +34,7 @@ export class OverviewPageComponent implements OnInit, OnDestroy {
   public isHost: boolean = false;
   public waitingForNextQuestion: boolean = false;
   public roomCode: string | undefined;
+  public additionUrl: string | undefined;
   constructor(private websocketService: WebsocketService, private gameService: GameService, private router: Router) {
   }
 
@@ -41,6 +45,9 @@ export class OverviewPageComponent implements OnInit, OnDestroy {
   public nextQuestion() {
     this.websocketService.nextQuestion()
   }
+  public closeImagePopup() {
+    this.additionUrl = undefined;
+  }
 
   ngOnInit(): void {
     this.startParticles();
@@ -48,13 +55,17 @@ export class OverviewPageComponent implements OnInit, OnDestroy {
     this.roomCode = this.gameService.roomCode;
     this.websocketService.getPlayers();
     this.websocketService.getGameState();
-
-
+    if (this.isHost) {
+      this.websocketService.getOverviewAdditionLink();
+    }
     this.websocketService.onMessage().pipe(takeUntil(this.destroy$)).subscribe(payload => {
       const message = JSON.parse(payload.data);
       if (message.type === 'playerList') {
         this.players = message.players.filter((x: PlayerData) => x.connected).sort((a: PlayerData, b: PlayerData) => b.score - a.score);
         this.updateCards();
+      }
+      if (message.type === 'overviewAddition') {
+        this.additionUrl = message.url
       }
       if (message.type === 'gameState') {
         this.gameState = message.status;

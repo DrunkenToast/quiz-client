@@ -25,6 +25,21 @@
         font-size: 50px;
         height: fit-content;
     }
+  .image-popup {
+    position: absolute;
+    width: 90vw;
+    height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background-color: black;
+    gap: 20px;
+    img {
+      max-height: 100%;
+      max-width: 100%;
+    }
+  }
 }
 
 @media (max-width: 900px) {

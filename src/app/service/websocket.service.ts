@@ -69,6 +69,13 @@ export class WebsocketService {
 
     this.send(registrationMessage);
   }
+  getOverviewAdditionLink() {
+    const registrationMessage = JSON.stringify({
+      type: 'overviewAddition'
+    });
+
+    this.send(registrationMessage);
+  }
   createRoom(code?: string) {
     const createRoomMessage = JSON.stringify({
       type: 'createRoom',
