@@ -18,10 +18,12 @@ import {CommonModule} from "@angular/common";
     template: `
         <div class="image-container">
             <img #imageElement [ngClass]="{hidden: !showImage}" [src]="imageUrl"
-                 alt="Image with disappearing squares" (load)="initImage()">
-            <div *ngFor="let square of squares" class="square" [style.width.px]="squareWidth"
-                 [style.height.px]="squareHeight" [style.top.px]="square.heightIndex * squareHeight"
-                 [style.left.px]="square.widthIndex * squareWidth"></div>
+                 alt="Image with disappearing squares" (load)="initImage()" (click)="toggleSquares()">
+            <ng-container *ngIf="showSquares">
+                <div *ngFor="let square of squares" class="square" [style.width.px]="squareWidth"
+                     [style.height.px]="squareHeight" [style.top.px]="square.heightIndex * squareHeight"
+                     [style.left.px]="square.widthIndex * squareWidth"></div>
+            </ng-container>
             <div class="square" [style.width.px]="squareWidth * numberOfSquares"
                  [style.height.px]="numberOfSquares" [style.top.px]="numberOfSquares * squareHeight"
                  [style.left.px]="0"></div>
@@ -37,6 +39,8 @@ export class ImageSquaresComponent implements OnInit, OnChanges {
     public numberOfSquares: number = 8;
     @Input()
     public stopAnimation: boolean = false;
+    public showSquares = true;
+
 
     @ViewChild('imageElement') imageElement: ElementRef | undefined;
 
@@ -48,6 +52,9 @@ export class ImageSquaresComponent implements OnInit, OnChanges {
 
     constructor() {}
 
+    public toggleSquares(): void {
+        this.showSquares = !this.showSquares;
+    }
     ngOnInit(): void {
         console.log('on init blocks')
         this.initializeSquares();
@@ -106,4 +113,5 @@ export class ImageSquaresComponent implements OnInit, OnChanges {
             }
         }
     }
+
 }

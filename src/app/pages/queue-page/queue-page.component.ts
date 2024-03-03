@@ -12,7 +12,6 @@ import {Subject, takeUntil} from "rxjs";
   standalone: true,
   imports: [PlayerCardComponent, CommonModule, RouterModule],
   template: `<div class="page-container">
-  <div class="title pulse"> WAITING FOR HOST TO START</div>
   <div class="cards">
     <app-player-card *ngFor="let player of players" [player]="player"></app-player-card>
   </div>
@@ -33,8 +32,8 @@ export class QueuePageComponent implements OnDestroy{
         this.players = message.players.filter((x: PlayerData) => x.connected);
       }
       if (message.type === 'gameState') {
-        if (message.status === GameState.waiting_for_answers) {
-          this.router.navigateByUrl(RoutePaths.question)
+        if (message.status !== GameState.waiting_to_start) {
+          this.router.navigateByUrl(RoutePaths.overview)
         }
       }
     })

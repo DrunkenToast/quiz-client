@@ -8,11 +8,14 @@ import {ImageDistortionType} from "../pages/question-page/components/image-quest
 })
 export class GameService {
   public isHost: boolean = false;
-
+  public roomCode: string | undefined;
   constructor(){
   }
   enableHost(): void {
     this.isHost = true;
+  }
+  setRoomCode(code: string): void {
+    this.roomCode = code;
   }
   public static isMultipleChoiceQuestion(question: CommonQuestion): question is MultipleChoiceQuestion {
     return question.type === QuestionType.MultipleChoice;
@@ -35,6 +38,7 @@ export interface PlayerData {
   name: string;
   profilePictureId: string;
   hasGuessed?: boolean;
+  lastScoreAdjustment?: number
 }
 export enum GameState {
   'waiting_to_start' = 'waiting_to_start',
@@ -61,8 +65,13 @@ export interface MultipleChoiceQuestion extends CommonQuestion {
   correctAnswer: string;
 }
 
+export enum MapScoringType {
+  closest,
+  radius,
+}
 export interface MapQuestion extends CommonQuestion {
   type: QuestionType.Map;
+  scoringType: MapScoringType;
   correctAnswer: { long: number, lat: number };
 }
 export interface ImageQuestion extends CommonQuestion {

@@ -12,7 +12,6 @@ import { CommonModule } from '@angular/common';
   imports: [RouterModule, ReactiveFormsModule, CommonModule],
   template: `<div class="page-container">
     <div class="spacer"></div>
-    <div class="logo-container"><img class="logo" src="/assets/logo.jpg"></div>
     <form class="form" [formGroup]=registrationForm>
       <input formControlName="name" type="text" placeholder="Name" (blur)="onNameBlur()">
       <div>Tap the image below to switch profile pictures</div>
@@ -37,7 +36,6 @@ export class RegisterPageComponent  implements OnDestroy {
   
   constructor(private websocketService: WebsocketService,  private router: Router) {
     this.getRandomProfilePictureIndex()
-    this.websocketService.connect().pipe(takeUntil(this.destroy$)).subscribe(connected => {})
     this.websocketService.onMessage().pipe(takeUntil(this.destroy$)).subscribe(payload => {
       const message = JSON.parse(payload.data);
       if (message.type === 'register') {
@@ -49,6 +47,9 @@ export class RegisterPageComponent  implements OnDestroy {
         }
       }
     })
+    setTimeout(() => {
+      window.scrollTo(1, 1); // values are x,y-offset
+    }, 0);
   }
 
   public getRandomProfilePictureIndex(): void {
@@ -60,10 +61,13 @@ export class RegisterPageComponent  implements OnDestroy {
     }, 0)
   }
   public async register(): Promise<void> {
-
     if (!this.registrationForm.controls.name.value)
       return;
-    this.websocketService.register(this.registrationForm.controls.name.value, this.currentProfileIndex.toString())
+    if (this.registrationForm.controls.name.value === 'cheaterr') {
+      this.router.navigateByUrl(RoutePaths.cheater);
+    } else {
+      this.websocketService.register(this.registrationForm.controls.name.value, this.currentProfileIndex.toString())
+    }
 
   }
   ngOnDestroy(): void {

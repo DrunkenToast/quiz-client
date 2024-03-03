@@ -12,7 +12,7 @@ export class WebsocketService {
 
   connect(): Observable<void>  {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-      this.socket = new WebSocket('ws://192.168.8.156:5555');
+      this.socket = new WebSocket('ws://192.168.1.161:5555');
       this.socket.addEventListener('close', () => {
         this.socket?.close();
       });
@@ -20,6 +20,11 @@ export class WebsocketService {
         console.log('Connection opened')
         this.connectionSubject.next(); // Trigger emission of value when connection is established
       });
+    } else {
+      setTimeout(() => {
+        this.connectionSubject.next(); // Trigger emission of value when connection is established
+
+      }, 200)
     }
     return this.connectionSubject.asObservable(); // Return observable to track connection
   }
@@ -57,9 +62,41 @@ export class WebsocketService {
 
     this.send(registrationMessage);
   }
+  registerCheater() {
+    const registrationMessage = JSON.stringify({
+      type: 'registerCheater'
+    });
+
+    this.send(registrationMessage);
+  }
+  createRoom(code?: string) {
+    const createRoomMessage = JSON.stringify({
+      type: 'createRoom',
+      code: code === '' ? undefined : code
+    });
+
+    this.send(createRoomMessage);
+  }
+  joinRoom(code: string) {
+    localStorage.setItem('room_code', code); // Store the user's name in localStorage
+
+    const joinRoomMessage = JSON.stringify({
+      type: 'joinRoom',
+      code: code,
+    });
+
+    this.send(joinRoomMessage);
+  }
   startGame() {
     const payload = JSON.stringify({
       type: 'startGame',
+    });
+
+    this.send(payload);
+  }
+  nextQuestion() {
+    const payload = JSON.stringify({
+      type: 'nextQuestion',
     });
 
     this.send(payload);

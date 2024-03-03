@@ -6,26 +6,35 @@ import { PlayerCardComponent } from '../queue-page/components/player-card.compon
 import { Router, RouterModule } from '@angular/router';
 import { RoutePaths } from '../../app.routes';
 import {Subject, takeUntil} from "rxjs";
+import {FormsModule} from "@angular/forms";
 
 @Component({
   selector: 'app-host-page',
   standalone: true,
-  imports: [PlayerCardComponent, CommonModule, RouterModule],
+  imports: [PlayerCardComponent, CommonModule, RouterModule, FormsModule],
   template: `<div class="page-container">
+    <input type="text" [(ngModel)]="code">
+    <button (click)="createRoom()">go</button>
 </div>`,
   styleUrl: './host-page.component.scss'
 })
 export class HostPageComponent implements OnDestroy{
   private destroy$ = new Subject<void>();
-
+  public code = '';
   constructor(private websocketService: WebsocketService, private gameService: GameService, private router: Router) {
-    console.log('connecting as host...')
-    this.websocketService.connect().pipe(takeUntil(this.destroy$)).subscribe(connected => {
-
-      console.log('connected as host')
-      this.gameService.enableHost();
-      this.router.navigateByUrl(RoutePaths.overview);
+    this.websocketService.connect().pipe(takeUntil(this.destroy$)).subscribe((x) => {})
+    this.websocketService.onMessage().pipe(takeUntil(this.destroy$)).subscribe(payload => {
+      const message = JSON.parse(payload.data);
+      if (message.type === 'createRoom' && message.code !== undefined) {
+        this.gameService.enableHost();
+        this.gameService.setRoomCode(message.code);
+        this.router.navigateByUrl(RoutePaths.overview);
+      }
     })
+  }
+  public createRoom() {
+    this.websocketService.createRoom(this.code);
+    console.log('connected as host')
   }
   ngOnDestroy(): void {
     this.destroy$.next();

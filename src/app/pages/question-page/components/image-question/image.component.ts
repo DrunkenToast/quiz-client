@@ -13,7 +13,7 @@ import {ImageSquaresComponent} from "./squared-image/squared-image.component";
   imports: [CommonModule, ImageBlurComponent,ImageSquaresComponent, FunButtonComponent, PlayerCardComponent, GuessingPlayerComponent],
   template: `<div class="container" >
     <ng-container *ngIf="readonly">
-    <div #titleParent class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': true}">GUESS</div></div>
+    <div #titleParent class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': true}">{{label}}</div></div>
       <div class="image" *ngIf="distortion === ImageDistortionType.blocks">
         <app-image-squares [imageUrl]="imageUrl" [stopAnimation]="guessingPlayer !== undefined" [numberOfSquares]="20"></app-image-squares>
       </div>
@@ -39,6 +39,8 @@ export class ImageComponent {
   public readonly: boolean = false;
   @Input()
   public guessingPlayer: PlayerData | undefined;
+  @Input()
+  public label: string | undefined;
   @Input()
   public imageUrl: string | undefined;
   @Input()

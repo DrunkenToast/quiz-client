@@ -20,7 +20,7 @@ export class NotFoundPageComponent implements OnDestroy {
       this.destroy$.pipe(
           takeUntil(this.destroy$)
       ).subscribe(() => {
-        router.navigateByUrl(RoutePaths.register);
+        router.navigateByUrl(RoutePaths.joinRoom);
       });
     }, 5000)
   }

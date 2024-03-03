@@ -1,29 +1,42 @@
 /* You can add global styles to this file, and also import other style files */
 
+body, html, {
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
+}
+* {
+  z-index: 2;
+}
+#particles-js, .particles-js-canvas-el {
+  z-index: 1;
+}
 @font-face {
     font-family: game-font;
     src: url(./assets/font/ArchivoBlack-Regular.ttf);
   }
-
-html {
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-} body {
-    margin-top: 7vh;
+ body {
     padding: 0;
     overflow: hidden;
+    height: 100%;
+    position: fixed;
     color: white;
     background-color: #080808;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+}
+.page-container {
+  position: fixed;
+  height: 100%;
+  background-color:#080808;
+  width: calc(100% - 40px);
+  padding: 20px;
 }
 
+
 body, *{
-  touch-action: none;
   user-select: none;
+  touch-action: pan-x pan-y;
 }
 
 button {
@@ -68,32 +81,48 @@ input {
 .spacer {
     flex: 1;
 }
-.page-container {
-    width: calc(100vw - 40px);
-    height: calc(75vh - 40px);
-    background-color:#080808;
-    padding: 20px;
-}
 
 .title {
     font-family: game-font;
-    text-align: center;
+  text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.5); /* Adjust the shadow properties as needed */
+  text-align: center;
 }
 
 .pulse {
-    animation: pulse 1.5s infinite alternate;
+  animation: pulse 1.5s infinite alternate;
+}
+@keyframes pulse {
+  0% {
+    transform: scale(1) rotate(-1deg);
   }
-  @keyframes pulse {
-    0% {
-      transform: scale(1) rotate(-1deg);
-    }
-    50% {
-      transform: scale(1.03) rotate(1deg);
-    }
-    100% {
-      transform: scale(1) rotate(0deg);
-    }
+  70% {
+    transform: scale(1.03) rotate(1deg);
   }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.scale {
+  animation: scale 3s infinite alternate-reverse;
+}
+@keyframes scale {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.3);
+  }
+  55% {
+    transform: scale(1.1);
+  }
+  75% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
 
   .hidden {
     opacity: 0;

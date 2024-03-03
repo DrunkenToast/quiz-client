@@ -38,6 +38,7 @@ import {
       <app-map-question *ngIf="currentQuestionType === QuestionType.Map" [question]="currentQuestion.label"
                         (answer)="answerQuestion($event)" [readonly]="readonly"></app-map-question>
       <app-image-question *ngIf="currentQuestionType === QuestionType.Image" [guessingPlayer]="guessingPlayer"
+                          [label]="currentQuestion.label"
                           [readonly]="readonly" (guess)="guesse()"
                           [imageUrl]="getImageQuestionUrl(currentQuestion)"
                           [distortion]="getImageQuestionDistrotion(currentQuestion)"

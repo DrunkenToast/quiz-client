@@ -3,7 +3,7 @@
     display: flex;
     flex-direction: column;
     .title {
-        height: 40%;
+        height: 30%;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -22,6 +22,7 @@
     }
   }
   .guessing-player {
+    flex: 1;
     margin-top: 10px;
     display: flex;
     justify-content: center;

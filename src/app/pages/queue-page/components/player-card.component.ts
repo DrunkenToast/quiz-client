@@ -14,7 +14,10 @@ import { PlayerimageComponent } from './player-image.component';
         <div class="name">{{player.name}}</div>
         <div class="score" *ngIf="showPoints">{{player.score}} Points</div>
       </div>
-      
+      <div class="score-adjustment scale" *ngIf="player.lastScoreAdjustment && player.lastScoreAdjustment !== 0">
+        {{player.lastScoreAdjustment > 0 ? '+' : ''}}{{player.lastScoreAdjustment}}
+      </div>
+
     </div>`,
   styleUrl: './player-card.component.scss'
 })

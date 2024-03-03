@@ -16,10 +16,18 @@
     background-image: linear-gradient(to bottom, #FF784A, #fc582b);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     transition: background-color 0.3s ease;
-    text-wrap: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    position: relative;
 
+    .score-adjustment {
+        position: absolute;
+        right: 0px;
+        top: 0px;
+        font-size: 30px;
+        padding: 5px;
+        border-radius: 50%;
+        border: 1px solid #FF6438;
+        background-color: black;
+    }
     .image-container {
         border-radius: 50%;
         width: 60px;
@@ -37,6 +45,9 @@
         }
     }
     .player-info {
+        text-wrap: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         .name {
             font-size: 35px;
             border-bottom: 1px solid white;

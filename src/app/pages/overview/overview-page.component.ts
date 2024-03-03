@@ -6,21 +6,20 @@ import { PlayerCardComponent } from '../queue-page/components/player-card.compon
 import { Router, RouterModule } from '@angular/router';
 import { RoutePaths } from '../../app.routes';
 import {Subject, takeUntil} from "rxjs";
-
+declare var particlesJS: any;
 @Component({
   selector: 'app-overview-page',
   standalone: true,
   imports: [PlayerCardComponent, CommonModule, RouterModule],
   template: `<div class="page-container">
-  <div class="title pulse" *ngIf="gameState === GameState.waiting_to_start || isHost">CURRENT TEAMS</div>
+    <div id="particles-js" style="position: absolute; width: 100%; height: 100%;"></div>
+  <div class="title pulse" *ngIf="gameState === GameState.waiting_to_start || isHost">JOIN NOW! <br> ROOM CODE {{roomCode}}</div>
   <div class="title pulse" *ngIf="gameState !== GameState.waiting_to_start && !isHost">CURRENT SCORES</div>
   <div class="cards">
     <div *ngFor="let player of players"><app-player-card [player]="player"></app-player-card></div>
   </div>
-  <div class="spacer"></div> 
   <button class="start" (click)="start()" *ngIf="gameState === GameState.waiting_to_start">START</button>
   <button class="start" (click)="nextQuestion()" *ngIf="gameState !== GameState.waiting_to_start && isHost && waitingForNextQuestion && gameState !== GameState.finished ">NEXT QUESTION</button>
-  <div class="spacer"></div> 
 </div>`,
   styleUrl: './overview-page.component.scss'
 })
@@ -31,6 +30,7 @@ export class OverviewPageComponent implements OnInit, OnDestroy {
   public gameState: GameState | undefined;
   public isHost: boolean = false;
   public waitingForNextQuestion: boolean = false;
+  public roomCode: string | undefined;
   constructor(private websocketService: WebsocketService, private gameService: GameService, private router: Router) {
   }
 
@@ -39,11 +39,13 @@ export class OverviewPageComponent implements OnInit, OnDestroy {
     this.websocketService.startGame()
   }
   public nextQuestion() {
-    this.websocketService.startGame()
+    this.websocketService.nextQuestion()
   }
 
   ngOnInit(): void {
+    this.startParticles();
     this.isHost = this.gameService.isHost;
+    this.roomCode = this.gameService.roomCode;
     this.websocketService.getPlayers();
     this.websocketService.getGameState();
 
@@ -83,6 +85,109 @@ export class OverviewPageComponent implements OnInit, OnDestroy {
     }, 200)
   }
 
+  public startParticles(): void {
+    particlesJS('particles-js', {
+      "particles": {
+        "number": {
+          "value": 8,
+          "density": {
+            "enable": true,
+            "value_area": 800
+          }
+        },
+        "color": {
+          "value": "#ffffff"
+        },
+        "shape": {
+          "type": "image",
+          "stroke": {
+            "width": 0,
+            "color": "#000000"
+          },
+          "polygon": {
+            "nb_sides": 5
+          },
+          "image": {
+            "src": "assets/logo_grey.png",
+          }
+        },
+        "opacity": {
+          "value": 0.5,
+          "random": false,
+          "anim": {
+            "enable": false,
+            "speed": 1,
+            "opacity_min": 0.1,
+            "sync": false
+          }
+        },
+        "size": {
+          "value": 80,
+        },
+        "line_linked": {
+          "enable": true,
+          "distance": 300,
+          "color": "#ffffff",
+          "opacity": 0.4,
+          "width": 2
+        },
+        "move": {
+          "enable": true,
+          "speed": 4,
+          "direction": "none",
+          "random": false,
+          "straight": false,
+          "out_mode": "out",
+          "bounce": false,
+          "attract": {
+            "enable": false,
+            "rotateX": 600,
+            "rotateY": 1200
+          }
+        }
+      },
+      "interactivity": {
+        "detect_on": "canvas",
+        "events": {
+          "onhover": {
+            "enable": false,
+            "mode": "repulse"
+          },
+          "onclick": {
+            "enable": true,
+            "mode": "push"
+          },
+          "resize": true
+        },
+        "modes": {
+          "grab": {
+            "distance": 800,
+            "line_linked": {
+              "opacity": 1
+            }
+          },
+          "bubble": {
+            "distance": 800,
+            "size": 80,
+            "duration": 2,
+            "opacity": 8,
+            "speed": 3
+          },
+          "repulse": {
+            "distance": 400,
+            "duration": 0.4
+          },
+          "push": {
+            "particles_nb": 4
+          },
+          "remove": {
+            "particles_nb": 2
+          }
+        }
+      },
+      "retina_detect": true
+    });
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
