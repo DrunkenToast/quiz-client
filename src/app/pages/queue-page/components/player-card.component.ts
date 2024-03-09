@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import {Component, EventEmitter, Input, Output} from '@angular/core';
 import { PlayerData } from '../../../service/game.service';
 import { CommonModule } from '@angular/common';
 import { PlayerimageComponent } from './player-image.component';
@@ -9,9 +9,9 @@ import { PlayerimageComponent } from './player-image.component';
   imports: [CommonModule, PlayerimageComponent],
   template: `
     <div class="container" *ngIf="player">
-     <app-player-image [player]="player"></app-player-image>
+     <app-player-image [player]="player" (click)="decreasePoint.emit(player.name)"></app-player-image>
       <div class="player-info">
-        <div class="name">{{player.name}}</div>
+        <div class="name" (click)="increasePoint.emit(player.name)">{{player.name}}</div>
         <div class="score" *ngIf="showPoints">{{player.score}} Points</div>
       </div>
       <div class="score-adjustment scale" *ngIf="player.lastScoreAdjustment && player.lastScoreAdjustment !== 0">
@@ -26,4 +26,8 @@ export class PlayerCardComponent {
   public player: PlayerData | undefined;
   @Input()
   public showPoints: boolean = true;
+  @Output()
+  public increasePoint: EventEmitter<string> = new EventEmitter();
+  @Output()
+  public decreasePoint:  EventEmitter<string> = new EventEmitter();
 }

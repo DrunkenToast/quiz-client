@@ -5,7 +5,7 @@ import {CommonModule, NgOptimizedImage} from '@angular/common';
 import { PlayerCardComponent } from '../queue-page/components/player-card.component';
 import { Router, RouterModule } from '@angular/router';
 import { RoutePaths } from '../../app.routes';
-import {Subject, takeUntil} from "rxjs";
+import {debounceTime, Subject, takeUntil} from "rxjs";
 declare var particlesJS: any;
 @Component({
   selector: 'app-overview-page',
@@ -16,7 +16,12 @@ declare var particlesJS: any;
   <div class="title pulse" *ngIf="gameState === GameState.waiting_to_start || isHost">JOIN NOW! <br> ROOM CODE {{roomCode}}</div>
   <div class="title pulse" *ngIf="gameState !== GameState.waiting_to_start && !isHost">CURRENT SCORES</div>
   <div class="cards">
-    <div *ngFor="let player of players"><app-player-card [player]="player"></app-player-card></div>
+    <div *ngFor="let player of players">
+      <app-player-card
+        [player]="player"
+        (increasePoint)="increaseScore($event)"
+      (decreasePoint)="decreaseScore($event)"></app-player-card>
+    </div>
   </div>
   <button class="start" (click)="start()" *ngIf="gameState === GameState.waiting_to_start">START</button>
   <button class="start" (click)="nextQuestion()" *ngIf="gameState !== GameState.waiting_to_start && isHost && waitingForNextQuestion && gameState !== GameState.finished ">NEXT QUESTION</button>
@@ -35,6 +40,7 @@ export class OverviewPageComponent implements OnInit, OnDestroy {
   public waitingForNextQuestion: boolean = false;
   public roomCode: string | undefined;
   public additionUrl: string | undefined;
+
   constructor(private websocketService: WebsocketService, private gameService: GameService, private router: Router) {
   }
 
@@ -45,6 +51,17 @@ export class OverviewPageComponent implements OnInit, OnDestroy {
   public nextQuestion() {
     this.websocketService.nextQuestion()
   }
+  public increaseScore(name: string) {
+    if (this.isHost) {
+      this.websocketService.alterPlayerScore(name, 1)
+    }
+  }
+  public decreaseScore(name: string) {
+    if (this.isHost){
+      this.websocketService.alterPlayerScore(name, -1)
+    }
+  }
+
   public closeImagePopup() {
     this.additionUrl = undefined;
   }

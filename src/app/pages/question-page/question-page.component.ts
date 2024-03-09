@@ -1,4 +1,4 @@
-import {Component, OnDestroy} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {MultipleChoiceComponent} from './components/multiple-choice-question/multiple-choice.component';
 import {
@@ -49,8 +49,9 @@ import {
     </div>`,
   styleUrl: './question-page.component.scss'
 })
-export class QuestionPageComponent implements OnDestroy {
+export class QuestionPageComponent implements OnDestroy, OnInit {
   private destroy$ = new Subject<void>();
+  private audio: HTMLAudioElement | undefined;
 
   public QuestionType = QuestionType;
   public currentQuestionType: QuestionType | undefined;
@@ -65,6 +66,7 @@ export class QuestionPageComponent implements OnDestroy {
     this.websocketService.onMessage().pipe(takeUntil(this.destroy$)).subscribe(payload => {
       const message = JSON.parse(payload.data);
       if (message.type === 'currentQuestion') {
+
         this.currentQuestion = message.question
         if (GameService.isMultipleChoiceBuzzerQuestion(message.question)) {
           this.currentQuestionType = QuestionType.MultipleChoiceBuzzer
@@ -120,5 +122,22 @@ export class QuestionPageComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    if (this.audio) {
+      this.audio.pause();
+    }
+  }
+
+  ngOnInit(): void {
+    if (!this.audio) {
+      if (this.readonly) {
+        this.audio = new Audio();
+        this.audio.src = '/assets/sounds/ticking.mp3';
+        this.audio.loop = true;
+        this.audio.load();
+        this.audio.play();
+      }
+    } else {
+      this.audio.play();
+    }
   }
 }
