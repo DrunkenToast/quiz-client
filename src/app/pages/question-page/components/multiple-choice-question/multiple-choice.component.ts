@@ -54,5 +54,6 @@ export class MultipleChoiceComponent implements AfterViewInit{
 
   ngAfterViewInit(): void {
     textFit(document.getElementsByClassName('answer-button'));
+    textFit(document.getElementsByClassName('.title-content'));
   }
 }

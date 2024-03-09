@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
   template: `<div class="page-container">
     <div class="spacer"></div>
     <form class="form" [formGroup]=registrationForm>
-      <input formControlName="name" type="text" placeholder="Name" (blur)="onNameBlur()">
+      <input formControlName="name" type="text" placeholder="Name" [maxlength]="15" (blur)="onNameBlur()">
       <div>Tap the image below to switch profile pictures</div>
       <div class="profile-picture" (click)="getRandomProfilePictureIndex()"><img [src]="'/assets/chickens/' + currentProfileIndex + '.jpg'" alt=""></div>
       <button class="register-button" (mousedown)="register()" [disabled]="!registrationForm.valid">REGISTER</button>

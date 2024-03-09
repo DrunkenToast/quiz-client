@@ -51,7 +51,8 @@ import {
 })
 export class QuestionPageComponent implements OnDestroy, OnInit {
   private destroy$ = new Subject<void>();
-  private audio: HTMLAudioElement | undefined;
+  private tickingAudio: HTMLAudioElement | undefined;
+  private dingAudio: HTMLAudioElement | undefined;
 
   public QuestionType = QuestionType;
   public currentQuestionType: QuestionType | undefined;
@@ -89,6 +90,12 @@ export class QuestionPageComponent implements OnDestroy, OnInit {
       }
       if (message.type === "playerGuessed") {
         this.guessingPlayer = message.player
+        if (this.guessingPlayer !== undefined && this.guessingPlayer !== null) {
+            this.dingAudio?.play();
+            this.tickingAudio?.pause()
+        } else {
+          this.tickingAudio?.play()
+        }
       }
       if (message.type === 'remainingPlayers') {
         this.remainingPlayers = message.players;
@@ -122,22 +129,30 @@ export class QuestionPageComponent implements OnDestroy, OnInit {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    if (this.audio) {
-      this.audio.pause();
+    if (this.tickingAudio) {
+      this.tickingAudio.pause();
     }
   }
 
   ngOnInit(): void {
-    if (!this.audio) {
+    if (!this.tickingAudio) {
       if (this.readonly) {
-        this.audio = new Audio();
-        this.audio.src = '/assets/sounds/ticking.mp3';
-        this.audio.loop = true;
-        this.audio.load();
-        this.audio.play();
+        this.tickingAudio = new Audio();
+        this.tickingAudio.src = '/assets/sounds/ticking.mp3';
+        this.tickingAudio.loop = true;
+        this.tickingAudio.load();
+        this.tickingAudio.play();
       }
     } else {
-      this.audio.play();
+      this.tickingAudio.play();
+    }
+    if (!this.dingAudio) {
+      if (this.readonly) {
+        this.dingAudio = new Audio();
+        this.dingAudio.src = '/assets/sounds/ding.mp3';
+        this.dingAudio.loop = false;
+        this.dingAudio.load();
+      }
     }
   }
 }

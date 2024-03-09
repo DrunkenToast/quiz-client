@@ -26,7 +26,7 @@ declare var particlesJS: any;
   <button class="start" (click)="start()" *ngIf="gameState === GameState.waiting_to_start">START</button>
   <button class="start" (click)="nextQuestion()" *ngIf="gameState !== GameState.waiting_to_start && isHost && waitingForNextQuestion && gameState !== GameState.finished ">NEXT QUESTION</button>
   <div *ngIf="isHost && additionUrl !== undefined" class="image-popup">
-    <img [src]="additionUrl" alt="Popup Image" (click)="closeImagePopup()">
+    <img [src]="'assets/post-questions/' + additionUrl" alt="Popup Image" (click)="closeImagePopup()">
   </div>
   </div>`,
   styleUrl: './overview-page.component.scss'
