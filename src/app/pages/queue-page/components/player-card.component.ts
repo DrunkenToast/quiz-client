@@ -14,7 +14,7 @@ import { PlayerimageComponent } from './player-image.component';
         <div class="name" (click)="increasePoint.emit(player.name)">{{player.name}}</div>
         <div class="score" *ngIf="showPoints">{{player.score}} Points</div>
       </div>
-      <div class="score-adjustment scale" *ngIf="player.lastScoreAdjustment && player.lastScoreAdjustment !== 0">
+      <div class="score-adjustment scale" *ngIf="showPointsAdjustment && player.lastScoreAdjustment && player.lastScoreAdjustment !== 0">
         {{player.lastScoreAdjustment > 0 ? '+' : ''}}{{player.lastScoreAdjustment}}
       </div>
 
@@ -26,6 +26,8 @@ export class PlayerCardComponent {
   public player: PlayerData | undefined;
   @Input()
   public showPoints: boolean = true;
+  @Input()
+  public showPointsAdjustment: boolean = true;
   @Output()
   public increasePoint: EventEmitter<string> = new EventEmitter();
   @Output()

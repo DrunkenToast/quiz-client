@@ -89,6 +89,9 @@ export class OverviewPageComponent implements OnInit, OnDestroy {
         if (message.status === GameState.waiting_for_answers) {
           this.router.navigateByUrl(RoutePaths.question)
         }
+        if (message.status === GameState.finished) {
+          this.router.navigateByUrl(RoutePaths.victory)
+        }
         if (message.status === GameState.waiting_for_question) {
           this.waitingForNextQuestion = true;
         }

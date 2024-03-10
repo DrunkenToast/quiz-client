@@ -19,6 +19,7 @@
     "@angular/platform-browser-dynamic": "^17.0.0",
     "@angular/router": "^17.0.0",
     "@types/leaflet": "^1.9.8",
+    "js-confetti": "^0.12.0",
     "leaflet": "^1.9.4",
     "ng2-fittext": "^1.4.0",
     "particles.js": "^2.0.0",
