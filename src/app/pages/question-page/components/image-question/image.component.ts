@@ -15,7 +15,7 @@ import {ImageSquaresComponent} from "./squared-image/squared-image.component";
     <ng-container *ngIf="readonly">
     <div #titleParent class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': true}">{{label}}</div></div>
       <div class="image" *ngIf="distortion === ImageDistortionType.blocks">
-        <app-image-squares [imageUrl]="imageUrl" [stopAnimation]="guessingPlayer !== undefined" [numberOfSquares]="20"></app-image-squares>
+        <app-image-squares [imageUrl]="imageUrl" [stopAnimation]="guessingPlayer !== undefined" [numberOfSquares]="30"></app-image-squares>
       </div>
       <div class="image" *ngIf="distortion === ImageDistortionType.none">
         <img [src]="imageUrl">

@@ -9,7 +9,8 @@ import {
     ViewChild
 } from '@angular/core';
 import {CommonModule} from "@angular/common";
-
+import { interval } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
 @Component({
     selector: 'app-image-squares',
     standalone: true,
@@ -36,7 +37,7 @@ export class ImageSquaresComponent implements OnInit, OnChanges {
     @Input()
     public imageUrl: string | undefined;
     @Input()
-    public numberOfSquares: number = 8;
+    public numberOfSquares: number = 12;
     @Input()
     public stopAnimation: boolean = false;
     public showSquares = true;
@@ -70,16 +71,15 @@ export class ImageSquaresComponent implements OnInit, OnChanges {
                 this.removeTile();
         }, 2000)
     }
-
-    removeTile(): void {
-        setTimeout(() => {
-            if (this.squares.length > 0) {
-                this.squares.pop();
-            }
-            if (!this.stopAnimation) {
-                this.removeTile();
-            }
-        }, 250);
+    public removeTile(): void {
+        const interval$ = interval(250); // Emit a value every 250ms
+        interval$
+            .pipe(
+                takeWhile(() => this.squares.length > 0 && !this.stopAnimation) // Continue until squares exist and animation is not stopped
+            )
+            .subscribe(() => {
+                this.squares.pop(); // Remove a square
+            });
     }
 
 

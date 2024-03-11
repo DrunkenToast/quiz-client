@@ -12,7 +12,7 @@ export class WebsocketService {
 
   connect(): Observable<void>  {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-      this.socket = new WebSocket('ws://localhost:5555');
+      this.socket = new WebSocket('ws://192.168.1.161:5555');
       this.socket.addEventListener('close', () => {
         this.socket?.close();
       });
