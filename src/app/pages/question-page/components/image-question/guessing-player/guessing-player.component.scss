@@ -4,6 +4,11 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 999;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
 
     display: flex;
     gap: 40px;

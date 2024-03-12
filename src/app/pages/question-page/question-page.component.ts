@@ -3,7 +3,7 @@ import {CommonModule} from '@angular/common';
 import {MultipleChoiceComponent} from './components/multiple-choice-question/multiple-choice.component';
 import {
   CommonQuestion,
-  GameService, ImageQuestion,
+  GameService, HostDecidesQuestion, ImageQuestion,
   MapQuestion,
   MultipleChoiceQuestion, PlayerData,
   QuestionType
@@ -18,16 +18,18 @@ import {Subject, takeUntil} from "rxjs";
 import {
   MultipleChoiceBuzzerComponent
 } from "./components/multiple-choice-buzzer-question/multiple-choice-buzzer.component";
+import {HostDecidesComponent} from "./components/host-decides/host-decides.component";
 
 @Component({
   selector: 'app-question-page',
   standalone: true,
-  imports: [CommonModule, MultipleChoiceComponent,MultipleChoiceBuzzerComponent, RouterModule, MapComponent, ImageComponent, PlayerimageComponent],
+  imports: [CommonModule, MultipleChoiceComponent, MultipleChoiceBuzzerComponent, RouterModule, MapComponent, ImageComponent, PlayerimageComponent, HostDecidesComponent],
   template: `
     <div class="page-container" *ngIf="currentQuestion">
       <app-multiple-choice *ngIf="currentQuestionType === QuestionType.MultipleChoice" (answer)="answerQuestion($event)"
                            [answers]="getMultipleChoiceAnswers(currentQuestion)" [question]="currentQuestion.label"
-                           [readonly]="readonly"></app-multiple-choice>
+                           [readonly]="readonly"
+                            [imageUrl]="getImageQuestionUrl(currentQuestion)"></app-multiple-choice>
       <app-multiple-choice-buzzer *ngIf="currentQuestionType === QuestionType.MultipleChoiceBuzzer"
                                   (hasGuessedCorrect)="hasGuessedCorrect($event)"
                                   [guessingPlayer]="guessingPlayer"
@@ -43,6 +45,14 @@ import {
                           [imageUrl]="getImageQuestionUrl(currentQuestion)"
                           [distortion]="getImageQuestionDistrotion(currentQuestion)"
                             (hasGuessedCorrect)="hasGuessedCorrect($event)"></app-image-question>
+      <app-host-decides-question
+          *ngIf="currentQuestionType === QuestionType.HostDecides"
+          [label]="currentQuestion.label"
+          [readonly]="readonly"
+          [imageUrl]="getImageQuestionUrl(currentQuestion)"
+          [distortionIntensity]="getBlurIntensity(currentQuestion)"
+          (next)="goToOverview()"
+      ></app-host-decides-question>
       <div class="footer" *ngIf="(readonly && remainingPlayers && remainingPlayers.length > 0) && currentQuestionType !== QuestionType.Image && currentQuestionType !== QuestionType.MultipleChoiceBuzzer">
         <app-player-image *ngFor="let player of remainingPlayers" [player]="player"></app-player-image>
       </div>
@@ -81,6 +91,9 @@ export class QuestionPageComponent implements OnDestroy, OnInit {
         if (GameService.isImageQuestion(message.question)) {
           this.currentQuestionType = QuestionType.Image
         }
+        if (GameService.isHostDecides(message.question)) {
+          this.currentQuestionType = QuestionType.HostDecides
+        }
         if (message.question.guessingPlayer) {
           this.guessingPlayer = message.question.guessingPlayer;
         }
@@ -107,6 +120,9 @@ export class QuestionPageComponent implements OnDestroy, OnInit {
   public guesse() {
     this.websocketService.guesse();
   }
+  public goToOverview() {
+    this.websocketService.goToOverview();
+  }
 
   public hasGuessedCorrect(isCorrect: boolean) {
     this.websocketService.guesseIsCorrect(isCorrect);
@@ -121,6 +137,9 @@ export class QuestionPageComponent implements OnDestroy, OnInit {
   }
   public getImageQuestionUrl(question: CommonQuestion): string {
     return (question as ImageQuestion).imageUrl
+  }
+  public getBlurIntensity(question: CommonQuestion): number | undefined {
+    return (question as HostDecidesQuestion).blurIntensity
   }
   public getImageQuestionDistrotion(question: CommonQuestion): ImageDistortionType {
     return (question as ImageQuestion).distortion

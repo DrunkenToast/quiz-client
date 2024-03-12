@@ -1,0 +1,36 @@
+.container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  justify-content: center;
+  align-content: center;
+    .title, .image {
+        height: 80%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      font-size: 140px;
+    }
+  .image {
+    flex: 1;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  }
+  .guessing-player {
+    flex: 1;
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}
+img {
+  max-height: 450px;
+}

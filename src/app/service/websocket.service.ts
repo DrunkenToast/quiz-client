@@ -12,7 +12,7 @@ export class WebsocketService {
 
   connect(): Observable<void>  {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-      this.socket = new WebSocket('ws://192.168.1.161:5555');
+      this.socket = new WebSocket('ws://192.168.8.156:5555');
       this.socket.addEventListener('close', () => {
         this.socket?.close();
       });
@@ -130,6 +130,13 @@ export class WebsocketService {
     const payload = JSON.stringify({
       type: 'guesse',
       name: this.name,
+    });
+
+    this.send(payload);
+  }
+  goToOverview() {
+    const payload = JSON.stringify({
+      type: 'goToOverview',
     });
 
     this.send(payload);

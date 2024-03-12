@@ -15,7 +15,10 @@ import textFit from 'textfit'
   standalone: true,
   imports: [CommonModule, CommonModule],
   template: `<div class="container" >
-    <div #titleParent *ngIf="readonly" class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': true}">{{question}}</div></div>
+    <div #titleParent *ngIf="readonly && !imageUrl" class="title pulse"><div class="hidden"  [ngClass]="{'fadeIn': true}">{{question}}</div></div>
+    <div *ngIf="imageUrl && readonly" class="image">
+      <img [src]="imageUrl">
+    </div>
     <div class="answers" *ngIf="!readonly" #answersContainer>
       <div class="answer" *ngFor="let answer of answers">
           <button class="button answer-button" 
@@ -34,9 +37,11 @@ export class MultipleChoiceComponent implements AfterViewInit{
 
   @Input()
   public readonly: boolean = false;
-  
+
   @Input()
   public answers: string[] = [];
+  @Input()
+  public imageUrl: string | undefined
 
   @Output()
   public answer: EventEmitter<string> = new EventEmitter();

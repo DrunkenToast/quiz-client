@@ -29,6 +29,9 @@ export class GameService {
   public static isImageQuestion(question: CommonQuestion): question is MapQuestion {
     return question.type === QuestionType.Image;
   }
+  public static isHostDecides(question: CommonQuestion): question is HostDecidesQuestion {
+    return question.type === QuestionType.HostDecides;
+  }
 }
 
 export interface PlayerData {
@@ -51,7 +54,8 @@ export enum QuestionType {
   MultipleChoice,
   MultipleChoiceBuzzer,
   Map,
-  Image
+  Image,
+  HostDecides,
 }
 
 export interface CommonQuestion {
@@ -59,10 +63,18 @@ export interface CommonQuestion {
   label: string;
 }
 
+export interface HostDecidesQuestion extends CommonQuestion {
+  type: QuestionType.HostDecides;
+  imageUrl?: string;
+  correctAnswer: string;
+  blurIntensity?: number;
+}
+
 export interface MultipleChoiceQuestion extends CommonQuestion {
   type: QuestionType.MultipleChoice;
   answers: string[];
   correctAnswer: string;
+  imageUrl?: string;
 }
 
 export enum MapScoringType {
