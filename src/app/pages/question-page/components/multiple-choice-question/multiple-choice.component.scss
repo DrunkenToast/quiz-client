@@ -5,9 +5,13 @@
     flex-direction: column;
   justify-content: center;
   .image {
+    max-height: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
+    img {
+      max-height: 100%;
+    }
   }
     .title {
         height: 60%;

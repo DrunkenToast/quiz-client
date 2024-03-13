@@ -9,17 +9,17 @@ import {ImageBlurComponent} from "../image-question/blur-image/blur-image.compon
   selector: 'app-host-decides-question',
   standalone: true,
   imports: [CommonModule, FunButtonComponent, PlayerCardComponent, ImageBlurComponent],
-  template: `<div class="container" >
+  template: `<div class="container" (click)="next.emit()">
     <ng-container *ngIf="readonly">
-      <div (click)="next.emit()">
+      <div>
         <div class="title pulse" *ngIf="!imageUrl"><div class="hidden" [ngClass]="{'fadeIn': true}">{{label}}</div></div>
-        <div class="image" *ngIf="imageUrl">
-          <app-image-blur [imageUrl]="imageUrl" [blurAmount]="distortionIntensity ?? 10"></app-image-blur>
+        <div class="image" *ngIf="imageUrl" (click)="removeBlur($event)">
+          <app-image-blur [imageUrl]="imageUrl" [blurAmount]="showBlur ? distortionIntensity ?? 10 : 0"></app-image-blur>
         </div>
       </div>
     </ng-container>
     <div *ngIf="!readonly" (click)="getCat()">
-      <p>        nothing to do here.. click if you're border</p>
+      <p>        nothing to do here.. click if you're bored</p>
       <img *ngIf="randomCatImageUrl" [src]="randomCatImageUrl">
     </div>
   </div>`,
@@ -38,12 +38,17 @@ export class HostDecidesComponent {
   @Output()
   public next: EventEmitter<void> = new EventEmitter()
 
+  public showBlur: boolean = true
   public async getCat(): Promise<void> {
     const res = await fetch('https://api.thecatapi.com/v1/images/search')
     this.randomCatImageUrl =  (await res.json())[0].url;
-    console.log((await res.json()))
   }
   public randomCatImageUrl: string | undefined
+  public removeBlur(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.showBlur = !this.showBlur
+  }
   constructor() {
   }
 }
