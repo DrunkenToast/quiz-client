@@ -9,7 +9,7 @@ import {ImageBlurComponent} from "../image-question/blur-image/blur-image.compon
   selector: 'app-host-decides-question',
   standalone: true,
   imports: [CommonModule, FunButtonComponent, PlayerCardComponent, ImageBlurComponent],
-  template: `<div class="container" (click)="next.emit()">
+  template: `<div class="container" (click)="containerClick()">
     <ng-container *ngIf="readonly">
       <div>
         <div class="title pulse" *ngIf="!imageUrl"><div class="hidden" [ngClass]="{'fadeIn': true}">{{label}}</div></div>
@@ -39,6 +39,12 @@ export class HostDecidesComponent {
   public next: EventEmitter<void> = new EventEmitter()
 
   public showBlur: boolean = true
+
+  public containerClick() {
+    if (this.readonly) {
+      this.next.emit()
+    }
+  }
   public async getCat(): Promise<void> {
     const res = await fetch('https://api.thecatapi.com/v1/images/search')
     this.randomCatImageUrl =  (await res.json())[0].url;
