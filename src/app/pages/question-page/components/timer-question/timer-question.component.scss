@@ -1,0 +1,16 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  cursor: pointer;
+}
+
+h1 {
+  font-size: 158px;
+}
+.title {
+  font-size: 50px;
+  margin-bottom: 20px;
+}

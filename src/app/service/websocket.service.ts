@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject, take } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -8,29 +8,30 @@ export class WebsocketService {
   public socket: WebSocket | undefined;
   public name: string | undefined;
   public connectionSubject: Subject<void> = new Subject<void>();
-  constructor() {  }
+  constructor() {}
 
-  connect(): Observable<void>  {
+  connect(): Observable<void> {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-      this.socket = new WebSocket('ws://localhost:5555');
+      // Yes, this is how I manage local vs PRD :))
+      // this.socket = new WebSocket('ws://192.168.8.165:5555');
+      this.socket = new WebSocket('ws://52.16.104.219:5555');
       this.socket.addEventListener('close', () => {
         this.socket?.close();
       });
       this.socket.addEventListener('open', () => {
-        console.log('Connection opened')
+        console.log('Connection opened');
         this.connectionSubject.next(); // Trigger emission of value when connection is established
       });
     } else {
       setTimeout(() => {
         this.connectionSubject.next(); // Trigger emission of value when connection is established
-
-      }, 200)
+      }, 200);
     }
     return this.connectionSubject.asObservable(); // Return observable to track connection
   }
   setName = (name: string) => {
     this.name = name;
-  }
+  };
   getPlayers() {
     const payload = JSON.stringify({
       type: 'playerList',
@@ -57,21 +58,21 @@ export class WebsocketService {
     const registrationMessage = JSON.stringify({
       type: 'register',
       name: name,
-      profilePictureId: profilePictureId
+      profilePictureId: profilePictureId,
     });
 
     this.send(registrationMessage);
   }
   registerCheater() {
     const registrationMessage = JSON.stringify({
-      type: 'registerCheater'
+      type: 'registerCheater',
     });
 
     this.send(registrationMessage);
   }
   getOverviewAdditionLink() {
     const registrationMessage = JSON.stringify({
-      type: 'overviewAddition'
+      type: 'overviewAddition',
     });
 
     this.send(registrationMessage);
@@ -80,7 +81,7 @@ export class WebsocketService {
     const alterPlayerScoreMessage = JSON.stringify({
       type: 'alterPlayerScore',
       name: name,
-      score: score
+      score: score,
     });
 
     this.send(alterPlayerScoreMessage);
@@ -88,7 +89,7 @@ export class WebsocketService {
   createRoom(code?: string) {
     const createRoomMessage = JSON.stringify({
       type: 'createRoom',
-      code: code === '' ? undefined : code
+      code: code === '' ? undefined : code,
     });
 
     this.send(createRoomMessage);
@@ -121,7 +122,7 @@ export class WebsocketService {
     const payload = JSON.stringify({
       type: 'answerQuestion',
       name: this.name,
-      answer: JSON.stringify(answer)
+      answer: JSON.stringify(answer),
     });
 
     this.send(payload);
@@ -165,5 +166,4 @@ export class WebsocketService {
       });
     });
   }
-
 }

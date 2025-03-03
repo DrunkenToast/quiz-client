@@ -1,9 +1,8 @@
-import {AfterContentChecked, Component, EventEmitter, Input, OnChanges, OnInit, Output} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { PlayerCardComponent } from "../../../queue-page/components/player-card.component";
 import { FunButtonComponent } from '../fun-button/fun-button.component';
-import {PlayerData} from "../../../../service/game.service";
-import {PlayerCardComponent} from "../../../queue-page/components/player-card.component";
-import {ImageBlurComponent} from "../image-question/blur-image/blur-image.component";
+import { ImageBlurComponent } from "../image-question/blur-image/blur-image.component";
 
 @Component({
   selector: 'app-host-decides-question',
